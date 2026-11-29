@@ -225,7 +225,7 @@
       opacity: 0.85;
     }
 
-    /* ================= DUA SISI HALAMAN (KIRI: COMMISSION / KANAN: MY ARTWORK) ================= */
+    /* ================= DUA SISI HALAMAN (KIRI: OTHER ARTISTS / KANAN: MY ARTWORK) ================= */
     .side-area {
       position: relative;
       padding: 10px 12px 10px 18px;
@@ -388,6 +388,8 @@
       border-color: var(--accent-rose);
       box-shadow: 0 8px 18px rgba(205, 112, 140, 0.26);
     }
+
+    .card-pocket.dragging-source { opacity: 0.45; }
 
     .card-pocket.drag-over {
       border: 2.5px dashed var(--accent-rose);
@@ -638,18 +640,37 @@
 
     /* ================= NAVIGASI HALAMAN BINDER ================= */
     .page-controls {
-      margin-top: 12px;
+      margin-top: 10px;
       display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 6px;
       background: rgba(255, 250, 251, 0.9);
       border: 1.5px solid #ecc0ce;
-      border-radius: 999px;
-      padding: 6px 12px;
+      border-radius: 18px;
+      padding: 8px 10px;
+    }
+
+    .page-btn-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .page-btn-group .btn {
+      flex: 1;
+      justify-content: center;
+      white-space: nowrap;
+    }
+
+    .btn.page-flip-hover {
+      background: #ffe0ea;
+      border-color: var(--accent-rose);
+      transform: scale(1.05);
     }
 
     .page-indicator {
+      text-align: center;
       font-size: 12.5px;
       font-weight: 700;
       color: var(--text-main);
@@ -1241,11 +1262,7 @@
       .card-caption-tag { opacity: 1; transform: none; bottom: 5px; left: 5px; right: 5px; padding: 3px 6px; }
       .card-caption-excerpt { display: none; }
 
-      .page-controls { flex-wrap: wrap; border-radius: 18px; justify-content: center; }
-      .page-controls > .btn { flex: 1; justify-content: center; }
-      .page-controls > div:last-child { width: 100%; }
-      .page-controls > div:last-child .btn { flex: 1; justify-content: center; }
-      .page-indicator { order: -1; width: 100%; text-align: center; }
+      .page-btn-group .btn { padding-left: 8px; padding-right: 8px; }
 
       .modal-backdrop { padding: 0; align-items: stretch; }
       .modal-card, .modal-card.guide-modal {
@@ -1307,11 +1324,11 @@
     <div class="lace-border"></div>
 
     <div class="binder-body">
-      <!-- HALAMAN KIRI: COMMISSION / OTHER ARTIST ARTWORK -->
+      <!-- HALAMAN KIRI: OTHER ARTISTS' ARTWORK -->
       <section class="side-area left-sleeve-area">
         <div class="page-tab tab-left">
-          <button type="button" class="tab-add add-side-btn" data-side="left" title="Tambah gambar ke Commission Artwork" aria-label="Tambah gambar ke Commission Artwork">+</button>
-          <span class="tab-label">Commission Artwork</span>
+          <button type="button" class="tab-add add-side-btn" data-side="left" title="Tambah gambar ke Other Artists' Artwork" aria-label="Tambah gambar ke Other Artists' Artwork">+</button>
+          <span class="tab-label">Other Artists' Artwork</span>
           <small class="tab-count" id="countLeft" title="Jumlah artwork">0</small>
         </div>
         <div class="sleeve-sheet left-page" id="sleeveSheetLeft">
@@ -1322,6 +1339,18 @@
             <div class="sleeve-hole"></div>
             <div class="sleeve-hole"></div>
             <div class="sleeve-hole"></div>
+          </div>
+        </div>
+
+        <div class="page-controls" data-side="left">
+          <div class="page-indicator" data-side="left">Halaman 1 / 1</div>
+          <div class="page-btn-group page-nav-group">
+            <button class="btn prev-page-btn" data-side="left" title="Halaman sebelumnya (Other Artists' Artwork)">◀ Sebelumnya</button>
+            <button class="btn next-page-btn" data-side="left" title="Halaman berikutnya (Other Artists' Artwork)">Berikutnya ▶</button>
+          </div>
+          <div class="page-btn-group page-manage-group">
+            <button class="btn btn-danger delete-page-btn" data-side="left" title="Hapus halaman ini (Other Artists' Artwork)">🗑️ Hapus Halaman</button>
+            <button class="btn add-page-btn" data-side="left" title="Tambah halaman baru (Other Artists' Artwork)">➕ Tambah Halaman</button>
           </div>
         </div>
       </section>
@@ -1386,16 +1415,19 @@
             <div class="sleeve-hole"></div>
           </div>
         </div>
-      </section>
-    </div>
 
-    <div class="page-controls">
-      <button class="btn" id="prevPageBtn">◀ Sebelumnya</button>
-      <div class="page-indicator" id="pageIndicator">Halaman 1 / 1</div>
-      <div style="display:flex; gap:6px;">
-        <button class="btn" id="addPageBtn" title="Tambah halaman baru di kedua sisi">➕ Halaman</button>
-        <button class="btn" id="nextPageBtn">Berikutnya ▶</button>
-      </div>
+        <div class="page-controls" data-side="right">
+          <div class="page-indicator" data-side="right">Halaman 1 / 1</div>
+          <div class="page-btn-group page-nav-group">
+            <button class="btn prev-page-btn" data-side="right" title="Halaman sebelumnya (My Artwork)">◀ Sebelumnya</button>
+            <button class="btn next-page-btn" data-side="right" title="Halaman berikutnya (My Artwork)">Berikutnya ▶</button>
+          </div>
+          <div class="page-btn-group page-manage-group">
+            <button class="btn btn-danger delete-page-btn" data-side="right" title="Hapus halaman ini (My Artwork)">🗑️ Hapus Halaman</button>
+            <button class="btn add-page-btn" data-side="right" title="Tambah halaman baru (My Artwork)">➕ Tambah Halaman</button>
+          </div>
+        </div>
+      </section>
     </div>
 
     <div class="contact-row">
@@ -1540,14 +1572,14 @@ Contoh:
 
         <h4>🖼️ Menambahkan Artwork</h4>
         <ul>
-          <li>Klik tombol <b>+</b> di penanda halaman kiri (Commission Artwork) atau kanan (My Artwork) untuk memilih satu atau beberapa gambar dari perangkat.</li>
+          <li>Klik tombol <b>+</b> di penanda halaman kiri (Other Artists' Artwork) atau kanan (My Artwork) untuk memilih satu atau beberapa gambar dari perangkat.</li>
           <li>Klik slot kosong pada sleeve untuk mengisi slot tersebut dengan gambar.</li>
-          <li>Gunakan tombol panah <b>Sebelumnya</b> dan <b>Berikutnya</b> untuk berpindah halaman.</li>
-          <li>Klik <b>+ Halaman</b> untuk menambahkan sleeve baru di kedua sisi sekaligus.</li>
+          <li>Gunakan tombol <b>Sebelumnya</b> dan <b>Berikutnya</b> di bawah tiap sisi untuk berpindah halaman. Sisi kiri dan kanan berpindah halaman sendiri-sendiri.</li>
+          <li>Klik <b>Tambah Halaman</b> atau <b>Hapus Halaman</b> di bawah sisi yang diinginkan untuk menambah atau menghapus sleeve di sisi itu saja.</li>
         </ul>
 
         <h4>📖 Dua Sisi Binder</h4>
-        <p>Halaman kanan berisi <b>My Artwork</b>, halaman kiri berisi <b>Commission Artwork</b>. Tombol <b>+</b> ada di penanda halaman (tab) di tepi masing-masing sisi. Kedua sisi berpindah halaman bersamaan. Tarik kartu (drag) untuk menukar posisinya, termasuk antar sisi.</p>
+        <p>Halaman kanan berisi <b>My Artwork</b>, halaman kiri berisi <b>Other Artists' Artwork</b>. Tombol <b>+</b> ada di penanda halaman (tab) di tepi masing-masing sisi. Tiap sisi punya navigasi halaman sendiri (tombol panah keyboard memutar sisi yang sedang kamu arahkan kursornya). Tarik kartu (drag) untuk menukar posisinya, termasuk antar sisi.</p>
 
         <h4>📝 Detail dan Catatan Artwork</h4>
         <p>Klik kartu yang sudah terisi untuk membuka detailnya. Di sana kamu dapat mengubah judul, kategori, efek holografik, serta menulis catatan menggunakan Markdown. Perubahan disimpan melalui tombol simpan.</p>
@@ -1750,7 +1782,7 @@ Contoh:
       pages: createDefaultPages(),
       leftPages: [[null, null, null, null]],
       categories: JSON.parse(JSON.stringify(DEFAULT_CATEGORIES)),
-      currentPage: 0,
+      curPage: { left: 0, right: 0 },
       settings: {
         autoCompress: true,
         maxDimension: 1100,
@@ -1865,7 +1897,7 @@ Contoh:
         });
       });
       document.getElementById('storageStats').textContent =
-        `${totalCards} Artwork • ${state.pages.length} Halaman • ~${formatBytes(totalBytes)}`;
+        `${totalCards} Artwork • ${state.leftPages.length} + ${state.pages.length} Halaman • ~${formatBytes(totalBytes)}`;
     }
 
     function formatBytes(bytes) {
@@ -1987,10 +2019,12 @@ Contoh:
     function sidePages(side) { return state[SIDE_KEY[side]]; }
     function emptyRow() { return [null, null, null, null]; }
 
-    function ensurePage(idx) {
-      while (state.pages.length <= idx) state.pages.push(emptyRow());
-      while (state.leftPages.length < state.pages.length) state.leftPages.push(emptyRow());
+    // Setiap sisi (kiri/kanan) punya daftar halaman dan posisi halaman sendiri-sendiri
+    function ensureSidePage(side, idx) {
+      const arr = sidePages(side);
+      while (arr.length <= idx) arr.push(emptyRow());
     }
+    function curPage(side) { return state.curPage[side]; }
 
     function normalizeState() {
       if (!Array.isArray(state.leftPages)) state.leftPages = [];
@@ -2003,7 +2037,7 @@ Contoh:
             if (!state.leftPages[0][i]) {
               state.leftPages[0][i] = {
                 id: 'card_mig_' + Date.now() + '_' + i,
-                title: p.label || 'Commission',
+                title: p.label || 'Other Artists\' Artwork',
                 categoryId: '', holo: 'none', notes: '',
                 blob: p.blob || dataUrlToBlob(p.dataUrl)
               };
@@ -2012,9 +2046,13 @@ Contoh:
         }
         delete state.leftPockets;
       }
-      const total = Math.max(state.pages.length, state.leftPages.length, 1);
-      while (state.pages.length < total) state.pages.push(emptyRow());
-      while (state.leftPages.length < total) state.leftPages.push(emptyRow());
+      if (!state.curPage || typeof state.curPage !== 'object') {
+        const old = Number(state.currentPage) || 0;
+        state.curPage = { left: old, right: old };
+      }
+      delete state.currentPage;
+      ensureSidePage('left', 0);
+      ensureSidePage('right', 0);
     }
 
     let targetSlotIndex = null;
@@ -2026,7 +2064,7 @@ Contoh:
 
     function renderSide(side) {
       const sheet = document.getElementById(side === 'right' ? 'sleeveSheetRight' : 'sleeveSheetLeft');
-      const currentSlots = sidePages(side)[state.currentPage];
+      const currentSlots = sidePages(side)[curPage(side)];
       const holesEl = sheet.querySelector('.sleeve-holes');
       const frag = document.createDocumentFragment();
       if (holesEl) frag.appendChild(holesEl);
@@ -2046,6 +2084,7 @@ Contoh:
           img.src = imgSrc;
           img.alt = item.title || 'TCG Artwork';
           img.decoding = 'async';
+          img.draggable = false;
           pocket.appendChild(img);
 
           if (item.holo && item.holo !== 'none') {
@@ -2092,10 +2131,16 @@ Contoh:
           pocket.addEventListener('click', () => openCardInspectModal(side, i));
 
           pocket.addEventListener('dragstart', (e) => {
-            dragged = { side, index: i };
+            dragged = { side, index: i, page: curPage(side) };
             e.dataTransfer.effectAllowed = 'move';
+            try { e.dataTransfer.setData('text/plain', 'tcg-card'); } catch (_) {}
+            pocket.classList.add('dragging-source');
           });
-          pocket.addEventListener('dragend', () => { dragged = null; });
+          pocket.addEventListener('dragend', () => {
+            dragged = null;
+            pocket.classList.remove('dragging-source');
+            document.querySelectorAll('.drag-over').forEach(el => el.classList.remove('drag-over'));
+          });
         } else {
           const empty = document.createElement('div');
           empty.className = 'empty-slot-ui';
@@ -2111,6 +2156,7 @@ Contoh:
 
         pocket.addEventListener('dragover', (e) => {
           e.preventDefault();
+          if (e.dataTransfer) e.dataTransfer.dropEffect = dragged ? 'move' : 'copy';
           pocket.classList.add('drag-over');
         });
 
@@ -2122,23 +2168,25 @@ Contoh:
           e.preventDefault();
           pocket.classList.remove('drag-over');
 
-          if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+          if (!dragged && e.dataTransfer.files && e.dataTransfer.files.length > 0) {
             const files = Array.from(e.dataTransfer.files).filter(f => f.type.startsWith('image/'));
             if (files.length > 0) {
-              await insertImageFiles(files, state.currentPage, i, side);
+              await insertImageFiles(files, curPage(side), i, side);
             }
             return;
           }
 
-          if (dragged && !(dragged.side === side && dragged.index === i)) {
-            const srcSlots = sidePages(dragged.side)[state.currentPage];
+          if (dragged && !(dragged.side === side && dragged.page === curPage(side) && dragged.index === i)) {
+            // Seluruh objek kartu (id, judul, kategori, holo, catatan, gambar) dipindah/ditukar utuh
+            const srcSlots = sidePages(dragged.side)[dragged.page];
+            if (!srcSlots) { dragged = null; return; }
             const temp = currentSlots[i];
             currentSlots[i] = srcSlots[dragged.index];
             srcSlots[dragged.index] = temp;
             dragged = null;
             saveStateToDB();
             renderCurrentPage();
-            showToast('✨ Posisi kartu ditukar');
+            showToast(temp ? '✨ Posisi kartu ditukar' : '✨ Kartu dipindahkan');
           }
         });
 
@@ -2158,13 +2206,14 @@ Contoh:
       return n;
     }
 
-    function renderCurrentPage(animate = false) {
-      ensurePage(0);
-      state.currentPage = Math.max(0, Math.min(state.currentPage, state.pages.length - 1));
-      ensurePage(state.currentPage);
+    function renderCurrentPage(animate = false, sides = ['left', 'right']) {
+      ['left', 'right'].forEach(side => {
+        ensureSidePage(side, 0);
+        state.curPage[side] = Math.max(0, Math.min(state.curPage[side], sidePages(side).length - 1));
+      });
 
-      const sheets = [document.getElementById('sleeveSheetLeft'), document.getElementById('sleeveSheetRight')];
       if (animate) {
+        const sheets = sides.map(sd => document.getElementById(sd === 'right' ? 'sleeveSheetRight' : 'sleeveSheetLeft'));
         sheets.forEach(sh => sh.classList.add('flipping'));
         requestAnimationFrame(() => {
           setTimeout(() => sheets.forEach(sh => sh.classList.remove('flipping')), 150);
@@ -2176,21 +2225,23 @@ Contoh:
 
       document.getElementById('countLeft').textContent = countSide('left');
       document.getElementById('countRight').textContent = countSide('right');
-      document.getElementById('pageIndicator').textContent =
-        `Halaman ${state.currentPage + 1} / ${state.pages.length}`;
+      ['left', 'right'].forEach(side => {
+        const el = document.querySelector(`.page-indicator[data-side="${side}"]`);
+        if (el) el.textContent = `Halaman ${curPage(side) + 1} / ${sidePages(side).length}`;
+      });
       updateStorageStats();
     }
 
     /* ==========================================================================
        8. TAMBAH GAMBAR + AUTO-COMPRESS
        ========================================================================== */
-    async function insertImageFiles(files, startPage = state.currentPage, startSlot = null, side = 'right') {
+    async function insertImageFiles(files, startPage = null, startSlot = null, side = 'right') {
       if (!files || files.length === 0) return;
 
       showToast(`⏳ Memproses ${files.length} gambar...`);
       let totalOrig = 0;
       let totalComp = 0;
-      let pIdx = startPage;
+      let pIdx = (startPage === null || startPage === undefined) ? curPage(side) : startPage;
       let sIdx = startSlot;
 
       for (const file of files) {
@@ -2210,7 +2261,7 @@ Contoh:
           };
 
           if (sIdx !== null) {
-            ensurePage(pIdx);
+            ensureSidePage(side, pIdx);
             sidePages(side)[pIdx][sIdx] = cardObj;
             sIdx++;
             if (sIdx >= 4) {
@@ -2219,7 +2270,7 @@ Contoh:
             }
           } else {
             let placed = false;
-            for (let p = state.currentPage; p < state.pages.length; p++) {
+            for (let p = curPage(side); p < sidePages(side).length; p++) {
               const emptyIdx = sidePages(side)[p].findIndex(slot => !slot);
               if (emptyIdx !== -1) {
                 sidePages(side)[p][emptyIdx] = cardObj;
@@ -2229,8 +2280,8 @@ Contoh:
               }
             }
             if (!placed) {
-              ensurePage(state.pages.length);
-              pIdx = state.pages.length - 1;
+              ensureSidePage(side, sidePages(side).length);
+              pIdx = sidePages(side).length - 1;
               sidePages(side)[pIdx][0] = cardObj;
             }
           }
@@ -2239,9 +2290,9 @@ Contoh:
         }
       }
 
-      state.currentPage = Math.min(pIdx, state.pages.length - 1);
+      state.curPage[side] = Math.min(pIdx, sidePages(side).length - 1);
       saveStateToDB();
-      renderCurrentPage(true);
+      renderCurrentPage(true, [side]);
 
       if (state.settings.autoCompress && totalOrig > totalComp) {
         const savedPct = Math.max(1, Math.round((1 - totalComp / totalOrig) * 100));
@@ -2315,7 +2366,7 @@ Contoh:
       }
 
       manifest.pages = exportSide('right', '', 'My Artwork');
-      manifest.leftPages = exportSide('left', 'left-', 'Commission / Other Artist');
+      manifest.leftPages = exportSide('left', 'left-', 'Other Artists\' Artwork');
 
       zip.file('binder-backup.json', JSON.stringify(manifest, null, 2));
       zip.file('catatan-artwork.md', combinedMarkdown);
@@ -2393,7 +2444,7 @@ Contoh:
               if (lp && lp.file && zip.file(lp.file)) {
                 row[i] = {
                   id: 'card_' + Math.random().toString(36).slice(2, 8),
-                  title: lp.label || 'Commission',
+                  title: lp.label || 'Other Artists\' Artwork',
                   categoryId: '', holo: 'none', notes: '',
                   blob: await zip.file(lp.file).async('blob')
                 };
@@ -2413,12 +2464,16 @@ Contoh:
             }
             state.pages = total ? restoredRight : [emptyRow()];
             state.leftPages = total ? restoredLeft : [emptyRow()];
-            state.currentPage = 0;
+            state.curPage = { left: 0, right: 0 };
           } else {
-            const startIdx = state.pages.length;
+            const startR = state.pages.length;
+            const startL = state.leftPages.length;
             state.pages.push(...restoredRight);
             state.leftPages.push(...restoredLeft);
-            state.currentPage = Math.min(startIdx, state.pages.length - 1);
+            state.curPage = {
+              left: Math.min(startL, state.leftPages.length - 1),
+              right: Math.min(startR, state.pages.length - 1)
+            };
           }
 
           saveStateToDB();
@@ -2448,7 +2503,7 @@ Contoh:
           fileObjects.push(new File([blob], cleanName, { type: blob.type || 'image/png' }));
         }
 
-        await insertImageFiles(fileObjects, state.currentPage, null, 'right');
+        await insertImageFiles(fileObjects, curPage('right'), null, 'right');
       } catch (err) {
         console.error(err);
         showToast('❌ Gagal membaca file ZIP. Pastikan arsip tidak rusak.');
@@ -2629,7 +2684,7 @@ Contoh:
     function openCardInspectModal(side, slotIndex) {
       inspectingSide = side;
       inspectingSlotIndex = slotIndex;
-      const item = sidePages(side)[state.currentPage][slotIndex];
+      const item = sidePages(side)[curPage(side)][slotIndex];
       if (!item) return;
 
       document.getElementById('newCategoryBox').classList.remove('open');
@@ -2687,7 +2742,7 @@ Contoh:
        ========================================================================== */
     (function setupArtworkWindow() {
       function openInNewWindow() {
-        const item = sidePages(inspectingSide)[state.currentPage][inspectingSlotIndex];
+        const item = sidePages(inspectingSide)[curPage(inspectingSide)][inspectingSlotIndex];
         if (!item) return;
         const src = getImageSrc(item);
         if (!src) return;
@@ -2752,14 +2807,14 @@ Contoh:
 
     document.getElementById('multiImageInput').addEventListener('change', async (e) => {
       const files = Array.from(e.target.files);
-      await insertImageFiles(files, state.currentPage, null, multiTargetSide);
+      await insertImageFiles(files, curPage(multiTargetSide), null, multiTargetSide);
       e.target.value = '';
     });
 
     document.getElementById('singleSlotInput').addEventListener('change', async (e) => {
       const files = Array.from(e.target.files);
       if (files.length > 0 && targetSlotIndex !== null) {
-        await insertImageFiles(files, state.currentPage, targetSlotIndex, targetSide);
+        await insertImageFiles(files, curPage(targetSide), targetSlotIndex, targetSide);
       }
       targetSlotIndex = null;
       e.target.value = '';
@@ -2781,7 +2836,7 @@ Contoh:
       if (confirm('Kosongkan semua halaman kartu di binder? (Pastikan sudah Export ZIP jika ingin menyimpan backup)')) {
         state.pages = [emptyRow()];
         state.leftPages = [emptyRow()];
-        state.currentPage = 0;
+        state.curPage = { left: 0, right: 0 };
         saveStateToDB();
         renderCurrentPage(true);
         showToast('🧹 Binder telah dikosongkan');
@@ -2833,39 +2888,98 @@ Contoh:
       document.getElementById('compressModal').classList.remove('open');
     });
 
-    document.getElementById('prevPageBtn').addEventListener('click', () => {
-      if (state.currentPage > 0) {
-        state.currentPage--;
-        renderCurrentPage(true);
+    /* Navigasi halaman: tiap sisi (kiri/kanan) berpindah halaman secara terpisah */
+    const SIDE_NAME = { left: 'Other Artists\' Artwork', right: 'My Artwork' };
+    let activeSide = 'right';
+
+    function flipSide(side, dir) {
+      const next = curPage(side) + dir;
+      if (next < 0) return;
+      if (next >= sidePages(side).length) {
+        showToast(`Sudah di halaman terakhir ${SIDE_NAME[side]}. Klik "Tambah Halaman" untuk menambah sleeve baru.`);
+        return;
       }
+      state.curPage[side] = next;
+      renderCurrentPage(true, [side]);
+    }
+
+    ['left', 'right'].forEach(side => {
+      const q = (cls) => document.querySelector(`.${cls}[data-side="${side}"]`);
+
+      q('prev-page-btn').addEventListener('click', () => flipSide(side, -1));
+      q('next-page-btn').addEventListener('click', () => flipSide(side, 1));
+
+      q('add-page-btn').addEventListener('click', () => {
+        ensureSidePage(side, sidePages(side).length);
+        state.curPage[side] = sidePages(side).length - 1;
+        saveStateToDB();
+        renderCurrentPage(true, [side]);
+        showToast(`📄 Halaman ${sidePages(side).length} ditambahkan di ${SIDE_NAME[side]}`);
+      });
+
+      q('delete-page-btn').addEventListener('click', () => {
+        const arr = sidePages(side);
+        const idx = curPage(side);
+        ensureSidePage(side, idx);
+        const cardCount = arr[idx].filter(Boolean).length;
+
+        if (arr.length <= 1) {
+          if (cardCount === 0) {
+            showToast('Minimal harus ada 1 halaman');
+            return;
+          }
+          if (!confirm(`Ini satu-satunya halaman ${SIDE_NAME[side]}. Kosongkan ${cardCount} kartu di halaman ini?`)) return;
+          arr[0] = emptyRow();
+          saveStateToDB();
+          renderCurrentPage();
+          showToast('🗑️ Halaman dikosongkan');
+          return;
+        }
+
+        const msg = cardCount > 0
+          ? `Hapus Halaman ${idx + 1} ${SIDE_NAME[side]} beserta ${cardCount} kartu di dalamnya? Sisi lain tidak terpengaruh. Tindakan ini tidak bisa dibatalkan.`
+          : `Hapus Halaman ${idx + 1} ${SIDE_NAME[side]}? Sisi lain tidak terpengaruh.`;
+        if (!confirm(msg)) return;
+
+        arr.splice(idx, 1);
+        state.curPage[side] = Math.min(idx, arr.length - 1);
+        saveStateToDB();
+        renderCurrentPage(true, [side]);
+        showToast(`🗑️ Halaman ${idx + 1} ${SIDE_NAME[side]} dihapus`);
+      });
+
+      // Saat menarik kartu, arahkan ke tombol Sebelumnya/Berikutnya untuk pindah halaman sisi itu
+      [['prev-page-btn', -1], ['next-page-btn', 1]].forEach(([cls, dir]) => {
+        const btn = q(cls);
+        let timer = null;
+        const stop = () => { clearInterval(timer); timer = null; btn.classList.remove('page-flip-hover'); };
+        btn.addEventListener('dragover', (e) => {
+          if (!dragged) return;
+          e.preventDefault();
+          btn.classList.add('page-flip-hover');
+          if (timer) return;
+          timer = setInterval(() => flipSide(side, dir), 800);
+        });
+        btn.addEventListener('dragleave', stop);
+        btn.addEventListener('drop', (e) => { e.preventDefault(); stop(); });
+        document.addEventListener('dragend', stop);
+      });
     });
 
-    document.getElementById('nextPageBtn').addEventListener('click', () => {
-      if (state.currentPage < state.pages.length - 1) {
-        state.currentPage++;
-        renderCurrentPage(true);
-      } else {
-        showToast('Sudah di halaman terakhir. Klik "+ Halaman" untuk menambah sleeve baru.');
-      }
-    });
-
-    document.getElementById('addPageBtn').addEventListener('click', () => {
-      ensurePage(state.pages.length);
-      state.currentPage = state.pages.length - 1;
-      saveStateToDB();
-      renderCurrentPage(true);
-      showToast(`📄 Halaman ${state.pages.length} ditambahkan`);
+    // Sisi yang terakhir disentuh/di-hover dipakai untuk tombol panah keyboard
+    document.querySelectorAll('.side-area').forEach(area => {
+      const side = area.classList.contains('left-sleeve-area') ? 'left' : 'right';
+      const mark = () => { activeSide = side; };
+      area.addEventListener('pointerenter', mark);
+      area.addEventListener('pointerdown', mark);
+      area.addEventListener('focusin', mark);
     });
 
     document.addEventListener('keydown', (e) => {
       if (document.querySelector('.modal-backdrop.open')) return;
-      if (e.key === 'ArrowLeft' && state.currentPage > 0) {
-        state.currentPage--;
-        renderCurrentPage(true);
-      } else if (e.key === 'ArrowRight' && state.currentPage < state.pages.length - 1) {
-        state.currentPage++;
-        renderCurrentPage(true);
-      }
+      if (e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
+      if (e.key === 'ArrowLeft') flipSide(activeSide, -1);
+      else if (e.key === 'ArrowRight') flipSide(activeSide, 1);
     });
 
     document.getElementById('cardHoloSelect').addEventListener('change', (e) => {
@@ -2878,7 +2992,7 @@ Contoh:
 
     document.getElementById('saveCardMetaBtn').addEventListener('click', () => {
       if (inspectingSlotIndex === null) return;
-      const item = sidePages(inspectingSide)[state.currentPage][inspectingSlotIndex];
+      const item = sidePages(inspectingSide)[curPage(inspectingSide)][inspectingSlotIndex];
       if (item) {
         item.title = document.getElementById('cardTitleInput').value.trim() || 'TCG Artwork';
         item.categoryId = document.getElementById('cardCategorySelect').value || '';
@@ -2893,7 +3007,7 @@ Contoh:
 
     document.getElementById('deleteCardBtn').addEventListener('click', () => {
       if (inspectingSlotIndex === null) return;
-      sidePages(inspectingSide)[state.currentPage][inspectingSlotIndex] = null;
+      sidePages(inspectingSide)[curPage(inspectingSide)][inspectingSlotIndex] = null;
       saveStateToDB();
       renderCurrentPage();
       document.getElementById('cardModal').classList.remove('open');
