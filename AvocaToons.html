@@ -1,0 +1,2158 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title>Avocatoons Studio — Editor Komik & Webtoon Alpukat</title>
+
+  <!-- Google Fonts: Comic Neue -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Comic+Neue:ital,wght@0,400;0,700;1,400;1,700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- JSZip untuk Ekspor & Impor Back-up ZIP -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+
+  <style>
+    :root {
+      --avo-bg: #F4F9E8;
+      --avo-bg-alt: #E7F2CE;
+      --avo-card: #FFFFFF;
+      --avo-green: #568203;
+      --avo-green-mid: #8DB600;
+      --avo-lime: #C5E17A;
+      --avo-outline: #1E2B10;
+      --avo-seed: #7C4D2B;
+      --avo-danger: #D94848;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      font-family: 'Comic Neue', cursive, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      max-width: 100%;
+      overflow-x: hidden;
+      background-color: var(--avo-bg);
+      background-image:
+        radial-gradient(circle at 18px 18px, rgba(86, 130, 3, 0.12) 2px, transparent 0),
+        radial-gradient(circle at 54px 54px, rgba(141, 182, 0, 0.14) 2px, transparent 0);
+      background-size: 72px 72px;
+      color: var(--avo-outline);
+      min-height: 100vh;
+    }
+
+    /* Kartu & Komponen Kartun Komik */
+    .avo-card {
+      background-color: var(--avo-card);
+      border: 3px solid var(--avo-outline);
+      border-radius: 20px;
+      box-shadow: 4px 4px 0px var(--avo-outline);
+      min-width: 0;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .avo-card-hover:hover {
+      transform: translate(-2px, -2px);
+      box-shadow: 6px 6px 0px var(--avo-outline);
+    }
+
+    .avo-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      font-weight: 700;
+      border: 3px solid var(--avo-outline);
+      border-radius: 16px;
+      box-shadow: 3px 3px 0px var(--avo-outline);
+      padding: 0.6rem 1rem;
+      min-height: 46px;
+      cursor: pointer;
+      transition: transform 0.1s ease, box-shadow 0.1s ease, background-color 0.15s ease, opacity 0.15s ease;
+      user-select: none;
+      text-align: center;
+      line-height: 1.2;
+      touch-action: manipulation;
+    }
+
+    .avo-btn:hover:not(:disabled) {
+      transform: translate(-1px, -1px);
+      box-shadow: 4px 4px 0px var(--avo-outline);
+    }
+
+    .avo-btn:active:not(:disabled) {
+      transform: translate(2px, 2px);
+      box-shadow: 1px 1px 0px var(--avo-outline);
+    }
+
+    .avo-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      pointer-events: none;
+      box-shadow: 1px 1px 0px var(--avo-outline);
+    }
+
+    .avo-btn-primary {
+      background-color: var(--avo-green);
+      color: #FFFFFF;
+      text-shadow: 1px 1px 0px var(--avo-outline);
+    }
+    .avo-btn-primary:hover:not(:disabled) {
+      background-color: #659904;
+    }
+
+    .avo-btn-mid {
+      background-color: var(--avo-green-mid);
+      color: var(--avo-outline);
+    }
+    .avo-btn-mid:hover:not(:disabled) {
+      background-color: #9cc706;
+    }
+
+    .avo-btn-lime {
+      background-color: var(--avo-lime);
+      color: var(--avo-outline);
+    }
+    .avo-btn-lime:hover:not(:disabled) {
+      background-color: #d2eb8d;
+    }
+
+    .avo-btn-white {
+      background-color: #FFFFFF;
+      color: var(--avo-outline);
+    }
+    .avo-btn-white:hover:not(:disabled) {
+      background-color: var(--avo-bg-alt);
+    }
+
+    .avo-btn-danger {
+      background-color: var(--avo-danger);
+      color: #FFFFFF;
+    }
+    .avo-btn-danger:hover:not(:disabled) {
+      background-color: #e85d5d;
+    }
+
+    .avo-input, .avo-select, .avo-textarea {
+      width: 100%;
+      max-width: 100%;
+      background-color: #FFFFFF;
+      color: var(--avo-outline);
+      border: 3px solid var(--avo-outline);
+      border-radius: 14px;
+      padding: 0.65rem 0.9rem;
+      font-size: 1rem;
+      font-weight: 700;
+      outline: none;
+      transition: box-shadow 0.15s ease, background-color 0.15s ease;
+    }
+
+    .avo-input:focus, .avo-select:focus, .avo-textarea:focus {
+      background-color: #F7FCEF;
+      box-shadow: 3px 3px 0px var(--avo-green-mid);
+    }
+
+    .avo-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      font-weight: 700;
+      font-size: 0.78rem;
+      padding: 0.25rem 0.65rem;
+      border: 2px solid var(--avo-outline);
+      border-radius: 999px;
+      box-shadow: 2px 2px 0px var(--avo-outline);
+    }
+
+    @keyframes popIn {
+      0% { transform: scale(0.94) translateY(8px); opacity: 0; }
+      100% { transform: scale(1) translateY(0); opacity: 1; }
+    }
+    .animate-pop {
+      animation: popIn 0.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: var(--avo-bg-alt);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: var(--avo-green-mid);
+      border: 2px solid var(--avo-outline);
+      border-radius: 999px;
+    }
+
+    /* Reader Fullscreen Overlay */
+    .reader-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      width: 100vw;
+      height: 100dvh;
+      background-color: #141F0A;
+      color: #F4F9E8;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .reader-hud-top {
+      transition: transform 0.22s ease, opacity 0.22s ease;
+    }
+    .reader-hud-hidden-top {
+      transform: translateY(-110%);
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .reader-hud-bottom {
+      transition: transform 0.22s ease, opacity 0.22s ease;
+    }
+    .reader-hud-hidden-bottom {
+      transform: translateY(110%);
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .tap-zone-feedback {
+      transition: background-color 0.15s ease;
+      touch-action: manipulation;
+    }
+    .tap-zone-feedback:active {
+      background-color: rgba(197, 225, 122, 0.16);
+    }
+  </style>
+</head>
+<body class="pb-24 md:pb-10">
+
+  <!-- HEADER UTAMA (Desktop & Mobile Simpel) -->
+  <header class="sticky top-0 z-30 w-full bg-[#F4F9E8]/95 backdrop-blur-sm border-b-[3px] border-[#1E2B10]">
+    <div class="max-w-6xl mx-auto px-3.5 sm:px-5 py-3 flex items-center justify-between gap-2 min-w-0">
+      <!-- Brand Logo + Maskot Alpukat SVG -->
+      <button onclick="navigateTo('bookshelf')" class="flex items-center gap-2.5 sm:gap-3 text-left group focus:outline-none min-w-0">
+        <div class="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-[#C5E17A] border-[3px] border-[#1E2B10] shadow-[3px_3px_0px_#1E2B10] flex items-center justify-center shrink-0 group-hover:rotate-3 transition-transform">
+          <svg viewBox="0 0 64 64" class="w-9 h-9" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <path d="M32 6C21 6 12 22 12 38C12 50 20 58 32 58C44 58 52 50 52 38C52 22 43 6 32 6Z" fill="#568203" stroke="#1E2B10" stroke-width="3.5"/>
+            <path d="M32 11C23.5 11 16.5 24 16.5 38C16.5 47.5 22.8 53.5 32 53.5C41.2 53.5 47.5 47.5 47.5 38C47.5 24 40.5 11 32 11Z" fill="#C5E17A"/>
+            <circle cx="32" cy="40" r="10.5" fill="#7C4D2B" stroke="#1E2B10" stroke-width="3"/>
+            <circle cx="29" cy="37" r="2.5" fill="#A3683E"/>
+            <circle cx="26" cy="24" r="2.4" fill="#1E2B10"/>
+            <circle cx="38" cy="24" r="2.4" fill="#1E2B10"/>
+            <path d="M28.5 27.5C30 29.8 34 29.8 35.5 27.5" stroke="#1E2B10" stroke-width="2.5" stroke-linecap="round"/>
+            <ellipse cx="22.5" cy="26.5" rx="2.2" ry="1.3" fill="#E87A7A"/>
+            <ellipse cx="41.5" cy="26.5" rx="2.2" ry="1.3" fill="#E87A7A"/>
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-lg sm:text-2xl font-bold tracking-tight text-[#1E2B10] leading-none truncate">
+            Avocatoons <span class="text-[#568203]">Studio</span>
+          </h1>
+          <p class="text-xs sm:text-sm font-bold text-[#7C4D2B] mt-0.5 truncate">
+            Editor Komik & Webtoon
+          </p>
+        </div>
+      </button>
+
+      <!-- Navigasi Desktop (Disembunyikan di Mobile agar tidak menumpuk) -->
+      <nav class="hidden md:flex items-center gap-2.5 shrink-0" aria-label="Navigasi Utama Desktop">
+        <button onclick="navigateTo('bookshelf')" class="avo-btn avo-btn-white text-sm">
+          <span>📚</span> Rak Buku
+        </button>
+        <button onclick="openNewProjectModal()" class="avo-btn avo-btn-primary text-sm">
+          <span>➕</span> Tambah Proyek
+        </button>
+        <button onclick="openBackupModal()" class="avo-btn avo-btn-lime text-sm">
+          <span>📦</span> Back-up ZIP
+        </button>
+      </nav>
+
+      <!-- Badge Jumlah Karya di Mobile -->
+      <div class="md:hidden shrink-0">
+        <span id="mobile-project-count" class="avo-badge bg-[#C5E17A] text-[#1E2B10]">
+          0 Karya
+        </span>
+      </div>
+    </div>
+  </header>
+
+  <!-- KONTEN UTAMA -->
+  <main id="app-main" class="max-w-6xl mx-auto px-3.5 sm:px-5 pt-4 sm:pt-6 w-full">
+    <!-- Loading Screen -->
+    <div id="loading-screen" class="avo-card p-8 text-center my-6">
+      <div class="text-5xl mb-3 animate-bounce">🥑</div>
+      <h2 class="text-xl font-bold">Menyiapkan Studio Alpukat...</h2>
+      <p class="text-sm text-[#7C4D2B] font-bold mt-1">Memuat database lokal IndexedDB Anda</p>
+    </div>
+
+    <!-- =================================================================== -->
+    <!-- VIEW 1: RAK BUKU (BOOKSHELF)                                        -->
+    <!-- =================================================================== -->
+    <section id="view-bookshelf" class="hidden space-y-4 sm:space-y-5">
+      <!-- Bar Pencarian & Filter -->
+      <div class="avo-card p-3.5 sm:p-5 bg-white">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+          <!-- Input Pencarian -->
+          <div class="relative flex-1 min-w-0">
+            <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-lg pointer-events-none">🔍</span>
+            <input
+              type="text"
+              id="search-input"
+              placeholder="Cari judul, penulis, atau genre..."
+              class="avo-input pl-10"
+              oninput="renderBookshelf()"
+            />
+          </div>
+
+          <!-- Filter Format -->
+          <div class="flex items-center gap-2 overflow-x-auto pb-1 md:pb-0 shrink-0" role="group" aria-label="Filter Format">
+            <button onclick="setFilter('all')" id="filter-all" class="avo-btn avo-btn-primary text-xs sm:text-sm whitespace-nowrap px-3.5 py-2">
+              Semua
+            </button>
+            <button onclick="setFilter('comic')" id="filter-comic" class="avo-btn avo-btn-white text-xs sm:text-sm whitespace-nowrap px-3.5 py-2">
+              📖 Komik (Kiri→Kanan)
+            </button>
+            <button onclick="setFilter('webtoon')" id="filter-webtoon" class="avo-btn avo-btn-white text-xs sm:text-sm whitespace-nowrap px-3.5 py-2">
+              📱 Webtoon (Atas→Bawah)
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Header Koleksi -->
+      <div class="flex items-center justify-between px-1 gap-2">
+        <h2 class="text-lg sm:text-xl font-bold flex items-center gap-2">
+          <span>🥑 Koleksi Rak Buku</span>
+          <span id="bookshelf-counter" class="avo-badge bg-[#C5E17A] text-[#1E2B10]">0</span>
+        </h2>
+        <button onclick="openBackupModal()" class="hidden sm:inline-flex text-sm font-bold text-[#568203] underline hover:text-[#1E2B10]">
+          Ekspor / Impor ZIP →
+        </button>
+      </div>
+
+      <!-- Grid Kartu Proyek -->
+      <div id="bookshelf-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
+        <!-- Kartu dirender lewat JS -->
+      </div>
+
+      <!-- State Kosong -->
+      <div id="bookshelf-empty" class="hidden avo-card p-6 sm:p-8 text-center">
+        <div class="text-5xl mb-3">🎨</div>
+        <h3 class="text-xl font-bold">Belum Ada Komik atau Webtoon</h3>
+        <p class="text-sm font-bold text-[#7C4D2B] max-w-md mx-auto mt-1 mb-5">
+          Mulai buat karya komik kiri-ke-kanan atau webtoon gulir vertikal pertama Anda, atau pulihkan dari file cadangan ZIP!
+        </p>
+        <div class="flex flex-col sm:flex-row justify-center gap-3">
+          <button onclick="openNewProjectModal()" class="avo-btn avo-btn-primary">
+            <span>➕</span> Buat Proyek Baru
+          </button>
+          <button onclick="openBackupModal()" class="avo-btn avo-btn-lime">
+            <span>📥</span> Impor Cadangan ZIP
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- VIEW 2: EDITOR PROYEK                                               -->
+    <!-- =================================================================== -->
+    <section id="view-editor" class="hidden space-y-4 sm:space-y-5">
+      <!-- Top Bar Editor -->
+      <div class="avo-card p-3 sm:p-4 flex items-center justify-between gap-2 bg-[#E7F2CE]">
+        <button onclick="navigateTo('bookshelf')" class="avo-btn avo-btn-white text-sm px-3 shrink-0">
+          <span>←</span> <span class="hidden sm:inline">Rak Buku</span>
+        </button>
+
+        <div class="text-center min-w-0 flex-1 px-1">
+          <span class="text-[11px] font-bold uppercase tracking-wider text-[#568203] block">Mode Editor</span>
+          <h2 id="editor-header-title" class="text-base sm:text-lg font-bold truncate">Judul Proyek</h2>
+        </div>
+
+        <button onclick="openReaderFromEditor()" class="avo-btn avo-btn-primary text-sm px-3.5 shrink-0">
+          <span>👁️</span> <span>Baca</span>
+        </button>
+      </div>
+
+      <!-- Tab Pemisah Mobile (Mencegah Tumpukan Tombol & Form Panjang di HP) -->
+      <div class="grid grid-cols-2 gap-2.5 md:hidden" role="tablist">
+        <button id="mob-tab-info" onclick="switchEditorMobileTab('info')" class="avo-btn avo-btn-lime text-sm w-full">
+          1. Info & Sampul
+        </button>
+        <button id="mob-tab-pages" onclick="switchEditorMobileTab('pages')" class="avo-btn avo-btn-white text-sm w-full">
+          2. Halaman (<span id="mob-tab-page-count">0</span>)
+        </button>
+      </div>
+
+      <!-- Layout 2 Kolom di Desktop, Tab Tunggal di Mobile -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5 items-start">
+        
+        <!-- KOLOM KIRI: SAMPUL & METADATA / BLURB -->
+        <div id="editor-panel-info" class="lg:col-span-5 space-y-4 sm:space-y-5 min-w-0">
+          <!-- Manajemen Sampul (Cover) -->
+          <div class="avo-card p-4 sm:p-5">
+            <h3 class="text-lg font-bold mb-3 flex items-center gap-2">
+              <span>🖼️</span> Sampul Proyek (Cover)
+            </h3>
+
+            <div class="flex flex-col sm:flex-row lg:flex-col items-center gap-4">
+              <!-- Pratinjau Sampul -->
+              <div class="w-36 sm:w-40 aspect-[3/4] rounded-2xl border-[3px] border-[#1E2B10] shadow-[3px_3px_0px_#1E2B10] overflow-hidden bg-[#E7F2CE] shrink-0">
+                <img id="editor-cover-preview" src="" alt="Pratinjau Sampul" class="w-full h-full object-cover" />
+              </div>
+
+              <!-- Tombol Unggah & Hapus Sampul -->
+              <div class="w-full flex flex-col gap-2.5">
+                <label class="avo-btn avo-btn-lime w-full cursor-pointer">
+                  <span>📤</span> Unggah Sampul
+                  <input type="file" id="editor-cover-input" accept="image/*" class="hidden" onchange="handleCoverUpload(event)" />
+                </label>
+
+                <button type="button" id="btn-delete-cover" onclick="deleteCurrentCover()" class="avo-btn avo-btn-white w-full text-sm">
+                  <span>🗑️</span> Hapus Sampul
+                </button>
+                <p class="text-xs font-bold text-[#7C4D2B] text-center">
+                  Rasio ideal 3:4. Jika dihapus, sampul otomatis kembali ke ilustrasi alpukat kartun.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Form Metadata & Blurb -->
+          <form id="editor-meta-form" onsubmit="saveProjectMetadata(event)" class="avo-card p-4 sm:p-5 space-y-3.5">
+            <h3 class="text-lg font-bold flex items-center gap-2">
+              <span>📝</span> Metadata & Blurb
+            </h3>
+
+            <div>
+              <label for="edit-title" class="block text-sm font-bold mb-1">Judul Karya *</label>
+              <input type="text" id="edit-title" required class="avo-input" placeholder="Contoh: Petualangan Si Biji Alpukat" />
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label for="edit-author" class="block text-sm font-bold mb-1">Penulis (Author) *</label>
+                <input type="text" id="edit-author" required class="avo-input" placeholder="Nama Penulis" />
+              </div>
+              <div>
+                <label for="edit-date" class="block text-sm font-bold mb-1">Tanggal Rilis</label>
+                <input type="date" id="edit-date" class="avo-input" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label for="edit-format" class="block text-sm font-bold mb-1">Format Pembaca</label>
+                <select id="edit-format" class="avo-select">
+                  <option value="comic">📖 Komik (Kiri ke Kanan)</option>
+                  <option value="webtoon">📱 Webtoon (Atas ke Bawah)</option>
+                </select>
+              </div>
+              <div>
+                <label for="edit-genre" class="block text-sm font-bold mb-1">Genre & Status</label>
+                <input type="text" id="edit-genre" class="avo-input" placeholder="Komedi • Berlanjut" />
+              </div>
+            </div>
+
+            <div>
+              <label for="edit-blurb" class="block text-sm font-bold mb-1">Blurb / Sinopsis Cerita</label>
+              <textarea id="edit-blurb" rows="4" class="avo-textarea" placeholder="Tuliskan sinopsis singkat yang menarik..."></textarea>
+            </div>
+
+            <div class="pt-1">
+              <button type="submit" class="avo-btn avo-btn-primary w-full">
+                <span>💾</span> Simpan Metadata & Blurb
+              </button>
+            </div>
+          </form>
+
+          <!-- Pengaturan Ekspor & Hapus Proyek -->
+          <div class="avo-card p-4 sm:p-5 space-y-3 bg-[#E7F2CE]">
+            <h4 class="text-xs font-bold uppercase tracking-wider text-[#568203]">Tindakan Proyek</h4>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <button type="button" onclick="exportSingleProjectZip()" class="avo-btn avo-btn-lime text-sm w-full">
+                <span>📦</span> Ekspor ZIP Ini
+              </button>
+              <button type="button" onclick="confirmDeleteProject()" class="avo-btn avo-btn-danger text-sm w-full">
+                <span>🗑️</span> Hapus Proyek
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- KOLOM KANAN: MANAJEMEN HALAMAN / PANEL -->
+        <div id="editor-panel-pages" class="hidden md:block lg:col-span-7 space-y-4 min-w-0">
+          <div class="avo-card p-4 sm:p-5">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+              <div>
+                <h3 class="text-lg font-bold flex items-center gap-2">
+                  <span>🎞️</span> Halaman & Panel (<span id="editor-page-count">0</span>)
+                </h3>
+                <p class="text-xs font-bold text-[#7C4D2B]">
+                  Diurutkan otomatis secara alami (hal-1, hal-2, ..., hal-10).
+                </p>
+              </div>
+
+              <button type="button" id="btn-clear-all-pages" onclick="confirmClearAllPages()" class="avo-btn avo-btn-white text-xs px-3 py-1.5 min-h-[38px] hidden">
+                <span>🧹</span> Hapus Semua
+              </button>
+            </div>
+
+            <!-- Area Upload Multi-Gambar -->
+            <label
+              id="pages-dropzone"
+              for="editor-pages-input"
+              class="block border-[3px] border-dashed border-[#1E2B10] rounded-2xl p-5 sm:p-6 text-center bg-[#E7F2CE]/70 hover:bg-[#C5E17A]/45 transition-colors cursor-pointer"
+            >
+              <div class="text-4xl mb-2">🖼️➕</div>
+              <p class="font-bold text-base text-[#1E2B10]">
+                Ketuk untuk Unggah Gambar Halaman / Panel
+              </p>
+              <p class="text-xs font-bold text-[#7C4D2B] mt-1">
+                Pilih banyak file sekaligus atau seret & lepas gambar ke kotak ini
+              </p>
+              <input
+                type="file"
+                id="editor-pages-input"
+                accept="image/*"
+                multiple
+                class="hidden"
+                onchange="handlePagesUpload(event)"
+              />
+            </label>
+
+            <!-- Grid Kartu Halaman -->
+            <div id="editor-pages-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-3 mt-5">
+              <!-- Kartu halaman dirender via JS -->
+            </div>
+
+            <!-- State Kosong Halaman -->
+            <div id="editor-pages-empty" class="hidden text-center py-8 px-4">
+              <p class="font-bold text-[#7C4D2B]">Belum ada gambar halaman atau panel di proyek ini.</p>
+              <p class="text-xs font-bold text-[#7C4D2B]/80 mt-1">Unggah gambar di atas untuk mulai menyusun cerita Anda!</p>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+  </main>
+
+  <!-- BOTTOM NAVIGATION BAR (KHUSUS MOBILE < 768px — 3 Tab Simpel & Lega) -->
+  <nav id="mobile-bottom-nav" class="md:hidden fixed bottom-0 inset-x-0 z-30 bg-[#F4F9E8] border-t-[3px] border-[#1E2B10] px-3 py-2 shadow-[0_-4px_12px_rgba(30,43,16,0.12)]" aria-label="Navigasi Bawah Mobile">
+    <div class="grid grid-cols-3 gap-2 max-w-md mx-auto">
+      <button onclick="navigateTo('bookshelf')" class="avo-btn avo-btn-lime text-xs py-1.5 px-1 flex-col gap-0.5 min-h-[50px]">
+        <span class="text-base leading-none">📚</span>
+        <span>Rak Buku</span>
+      </button>
+      <button onclick="openNewProjectModal()" class="avo-btn avo-btn-primary text-xs py-1.5 px-1 flex-col gap-0.5 min-h-[50px]">
+        <span class="text-base leading-none">➕</span>
+        <span>+ Proyek</span>
+      </button>
+      <button onclick="openBackupModal()" class="avo-btn avo-btn-white text-xs py-1.5 px-1 flex-col gap-0.5 min-h-[50px]">
+        <span class="text-base leading-none">📦</span>
+        <span>Back-up ZIP</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 1: TAMBAH PROYEK BARU                                           -->
+  <!-- ===================================================================== -->
+  <div id="modal-new-project" class="hidden fixed inset-0 z-50 bg-[#1E2B10]/75 backdrop-blur-xs flex items-center justify-center p-3.5 overflow-y-auto">
+    <div class="avo-card w-full max-w-lg p-4 sm:p-6 bg-[#F4F9E8] animate-pop my-auto">
+      <div class="flex items-center justify-between border-b-[3px] border-[#1E2B10] pb-3 mb-4">
+        <h3 class="text-lg sm:text-xl font-bold flex items-center gap-2">
+          <span>🥑</span> Tambah Proyek Baru
+        </h3>
+        <button onclick="closeModal('modal-new-project')" class="avo-btn avo-btn-white px-3 py-1 min-h-[38px] text-sm" aria-label="Tutup">
+          ✕
+        </button>
+      </div>
+
+      <form id="form-new-project" onsubmit="createNewProject(event)" class="space-y-3">
+        <div>
+          <label for="new-title" class="block text-sm font-bold mb-1">Judul Komik / Webtoon *</label>
+          <input type="text" id="new-title" required class="avo-input" placeholder="Misal: Kafe Alpukat Pagi" />
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="new-author" class="block text-sm font-bold mb-1">Penulis (Author) *</label>
+            <input type="text" id="new-author" required class="avo-input" placeholder="Nama Anda" />
+          </div>
+          <div>
+            <label for="new-date" class="block text-sm font-bold mb-1">Tanggal Rilis</label>
+            <input type="date" id="new-date" class="avo-input" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="new-format" class="block text-sm font-bold mb-1">Format Baca *</label>
+            <select id="new-format" class="avo-select">
+              <option value="comic">📖 Komik (Kiri ke Kanan)</option>
+              <option value="webtoon">📱 Webtoon (Atas ke Bawah)</option>
+            </select>
+          </div>
+          <div>
+            <label for="new-genre" class="block text-sm font-bold mb-1">Genre & Status</label>
+            <input type="text" id="new-genre" class="avo-input" placeholder="Komedi • Tamat" />
+          </div>
+        </div>
+
+        <div>
+          <label for="new-blurb" class="block text-sm font-bold mb-1">Blurb / Sinopsis</label>
+          <textarea id="new-blurb" rows="3" class="avo-textarea" placeholder="Ringkasan cerita singkat..."></textarea>
+        </div>
+
+        <div>
+          <label class="block text-sm font-bold mb-1">Sampul Awal (Opsional)</label>
+          <input type="file" id="new-cover-file" accept="image/*" class="avo-input text-xs sm:text-sm file:mr-2.5 file:py-1 file:px-3 file:rounded-xl file:border-2 file:border-[#1E2B10] file:bg-[#C5E17A] file:font-bold file:text-[#1E2B10]" />
+        </div>
+
+        <div class="pt-2 grid grid-cols-2 gap-3">
+          <button type="button" onclick="closeModal('modal-new-project')" class="avo-btn avo-btn-white w-full">
+            Batal
+          </button>
+          <button type="submit" class="avo-btn avo-btn-primary w-full">
+            <span>✨</span> Buat Proyek
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 2: CADANGAN ZIP (EKSPOR & IMPOR)                                -->
+  <!-- ===================================================================== -->
+  <div id="modal-backup" class="hidden fixed inset-0 z-50 bg-[#1E2B10]/75 backdrop-blur-xs flex items-center justify-center p-3.5 overflow-y-auto">
+    <div class="avo-card w-full max-w-lg p-4 sm:p-6 bg-[#F4F9E8] animate-pop my-auto">
+      <div class="flex items-center justify-between border-b-[3px] border-[#1E2B10] pb-3 mb-4">
+        <h3 class="text-lg sm:text-xl font-bold flex items-center gap-2">
+          <span>📦</span> Back-up Data ZIP
+        </h3>
+        <button onclick="closeModal('modal-backup')" class="avo-btn avo-btn-white px-3 py-1 min-h-[38px] text-sm" aria-label="Tutup">
+          ✕
+        </button>
+      </div>
+
+      <div class="space-y-4">
+        <!-- Ekspor -->
+        <div class="p-4 rounded-2xl border-[3px] border-[#1E2B10] bg-[#E7F2CE]">
+          <h4 class="font-bold text-base flex items-center gap-2">
+            <span>📤</span> Ekspor Semua Proyek ke ZIP
+          </h4>
+          <p class="text-xs font-bold text-[#7C4D2B] mt-1 mb-3">
+            Mengemas seluruh metadata, gambar sampul, dan halaman/panel ke dalam satu arsip <code>.zip</code> yang aman.
+          </p>
+          <button type="button" onclick="exportAllProjectsZip()" class="avo-btn avo-btn-primary w-full">
+            <span>⬇️</span> Unduh Back-up Semua Proyek (.ZIP)
+          </button>
+        </div>
+
+        <!-- Impor -->
+        <div class="p-4 rounded-2xl border-[3px] border-[#1E2B10] bg-white">
+          <h4 class="font-bold text-base flex items-center gap-2">
+            <span>📥</span> Impor / Pulihkan dari File ZIP
+          </h4>
+          <p class="text-xs font-bold text-[#7C4D2B] mt-1 mb-3">
+            Pilih file <code>.zip</code> hasil ekspor Avocatoons Studio untuk menambahkan proyek ke Rak Buku.
+          </p>
+          <label class="avo-btn avo-btn-lime w-full cursor-pointer">
+            <span>📂</span> Pilih File Back-up (.ZIP)
+            <input type="file" id="import-zip-input" accept=".zip,application/zip" class="hidden" onchange="handleImportZip(event)" />
+          </label>
+        </div>
+
+        <div id="zip-progress-box" class="hidden p-3 rounded-xl border-2 border-[#1E2B10] bg-[#C5E17A] text-center font-bold text-sm">
+          Memproses arsip ZIP...
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 3: KONFIRMASI KUSTOM                                            -->
+  <!-- ===================================================================== -->
+  <div id="modal-confirm" class="hidden fixed inset-0 z-50 bg-[#1E2B10]/75 flex items-center justify-center p-4">
+    <div class="avo-card w-full max-w-sm p-5 bg-[#F4F9E8] animate-pop text-center">
+      <div class="text-4xl mb-2">⚠️</div>
+      <h3 id="confirm-title" class="text-lg font-bold">Konfirmasi</h3>
+      <p id="confirm-message" class="text-sm font-bold text-[#7C4D2B] mt-1 mb-5">Apakah Anda yakin?</p>
+      <div class="grid grid-cols-2 gap-3">
+        <button type="button" onclick="closeConfirmModal(false)" class="avo-btn avo-btn-white w-full">
+          Batal
+        </button>
+        <button type="button" id="confirm-yes-btn" onclick="closeConfirmModal(true)" class="avo-btn avo-btn-danger w-full">
+          Ya, Hapus
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- OVERLAY: DUAL-MODE READER (KOMIK LTR & WEBTOON TTB)                   -->
+  <!-- ===================================================================== -->
+  <div id="reader-overlay" class="hidden reader-overlay">
+    <!-- Top HUD Bar -->
+    <div id="reader-hud-top" class="reader-hud-top fixed top-0 inset-x-0 z-30 bg-[#1E2B10]/95 border-b-2 border-[#8DB600] px-3 py-2.5 flex items-center justify-between gap-2">
+      <button type="button" onclick="closeReader()" class="avo-btn avo-btn-white text-xs sm:text-sm px-3 py-1.5 min-h-[42px] shrink-0">
+        <span>✕</span> Tutup
+      </button>
+
+      <div class="text-center min-w-0 flex-1 px-1">
+        <h3 id="reader-title" class="text-sm sm:text-base font-bold text-[#F4F9E8] truncate">Judul Karya</h3>
+        <p id="reader-subtitle" class="text-xs font-bold text-[#C5E17A]">Halaman 1 / 1</p>
+      </div>
+
+      <button type="button" onclick="toggleReaderMode()" id="reader-mode-toggle" class="avo-btn avo-btn-lime text-xs sm:text-sm px-3 py-1.5 min-h-[42px] shrink-0" title="Ganti Mode Baca">
+        <span>📖</span> <span>Komik</span>
+      </button>
+    </div>
+
+    <!-- =================================================================== -->
+    <!-- READER MODE 1: KOMIK LEFT-TO-RIGHT (TAP TO NEXT PAGE)               -->
+    <!-- =================================================================== -->
+    <div id="reader-comic-container" class="hidden flex-1 w-full h-full relative flex items-center justify-center overflow-hidden select-none">
+      <!-- Area Gambar Halaman -->
+      <div id="comic-stage" class="w-full h-full flex items-center justify-center px-2 pt-16 pb-20 sm:px-6">
+        <img id="comic-page-img" src="" alt="Halaman Komik" class="max-w-full max-h-full object-contain rounded-xl shadow-2xl transition-opacity duration-150" />
+      </div>
+
+      <!-- ZONA KETUK INTERAKTIF (DISEMBUNYIKAN TOTAL SAAT AKHIR BAB AGAR TIDAK MEMBLOKIR TOMBOL!) -->
+      <div id="comic-tap-zones-wrapper" class="absolute inset-x-0 top-14 bottom-16 z-20 flex">
+        <!-- Zona Kiri (30%): Halaman Sebelumnya -->
+        <div
+          id="tap-zone-prev"
+          onclick="prevComicPage()"
+          class="tap-zone-feedback w-[30%] h-full cursor-pointer flex items-center justify-start pl-2 sm:pl-4 group"
+          title="Ketuk untuk halaman sebelumnya"
+        >
+          <span class="opacity-0 group-hover:opacity-90 bg-[#1E2B10]/85 text-[#C5E17A] border-2 border-[#C5E17A] rounded-full w-10 h-10 flex items-center justify-center font-bold text-xl transition-opacity">
+            ‹
+          </span>
+        </div>
+
+        <!-- Zona Kanan & Tengah (70%): Tap to Next Page -->
+        <div
+          id="tap-zone-next"
+          onclick="nextComicPage()"
+          class="tap-zone-feedback w-[70%] h-full cursor-pointer flex items-center justify-end pr-2 sm:pr-4 group"
+          title="Ketuk untuk halaman berikutnya (Tap to Next Page)"
+        >
+          <span class="opacity-0 group-hover:opacity-90 bg-[#1E2B10]/85 text-[#C5E17A] border-2 border-[#C5E17A] rounded-full w-10 h-10 flex items-center justify-center font-bold text-xl transition-opacity">
+            ›
+          </span>
+        </div>
+      </div>
+
+      <!-- LAYAR PENUTUP AKHIR BAB (Z-INDEX 40, POINTER-EVENTS AUTO, RESPONSIF MOBILE) -->
+      <div id="comic-end-screen" class="hidden fixed inset-0 z-40 bg-[#141F0A]/95 flex items-center justify-center p-4 overflow-y-auto pointer-events-auto">
+        <div class="avo-card w-[min(92vw,420px)] p-5 sm:p-6 bg-[#F4F9E8] text-[#1E2B10] text-center animate-pop my-auto relative z-50">
+          <div class="w-24 h-32 sm:w-28 sm:h-36 mx-auto rounded-2xl border-[3px] border-[#1E2B10] overflow-hidden mb-3 shadow-[3px_3px_0px_#1E2B10] bg-[#E7F2CE]">
+            <img id="comic-end-cover" src="" alt="Sampul" class="w-full h-full object-cover" />
+          </div>
+
+          <span class="avo-badge bg-[#C5E17A] text-[#1E2B10] text-sm mb-2">🎉 Akhir Bab</span>
+          <h4 id="comic-end-title" class="text-xl sm:text-2xl font-bold leading-tight">Judul Komik</h4>
+          <p id="comic-end-author" class="text-sm font-bold text-[#7C4D2B] mt-1 mb-2.5">Oleh Penulis</p>
+          <p id="comic-end-blurb" class="text-sm font-bold text-[#1E2B10]/85 line-clamp-3 mb-5 leading-snug">Sinopsis...</p>
+
+          <!-- Tombol Besar & Responsif: Vertikal penuh lebar di HP < 480px, berdampingan di layar lebih lebar -->
+          <div class="grid grid-cols-1 min-[480px]:grid-cols-2 gap-3">
+            <button
+              type="button"
+              onclick="event.stopPropagation(); restartComicReader();"
+              class="avo-btn avo-btn-lime w-full min-h-[50px] text-base"
+            >
+              <span>🔄</span> Baca Ulang
+            </button>
+            <button
+              type="button"
+              onclick="event.stopPropagation(); goToBookshelfFromReader();"
+              class="avo-btn avo-btn-primary w-full min-h-[50px] text-base"
+            >
+              <span>📚</span> Rak Buku
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom HUD Bar (Khusus Komik LTR) -->
+    <div id="reader-hud-bottom" class="reader-hud-bottom fixed bottom-0 inset-x-0 z-30 bg-[#1E2B10]/95 border-t-2 border-[#8DB600] px-3 sm:px-4 py-2.5">
+      <div class="max-w-xl mx-auto flex items-center justify-between gap-2 sm:gap-3">
+        <button type="button" onclick="prevComicPage()" id="btn-comic-prev" class="avo-btn avo-btn-white text-xs sm:text-sm px-3.5 py-1.5 min-h-[42px]">
+          ← Sebelumnya
+        </button>
+
+        <div class="text-center min-w-0 px-1">
+          <span id="comic-page-indicator" class="text-sm font-bold text-[#C5E17A] block">
+            1 / 1
+          </span>
+          <span id="comic-hint-text" class="block text-[11px] font-bold text-[#F4F9E8]/80 truncate">
+            Ketuk sisi kanan untuk lanjut
+          </span>
+        </div>
+
+        <button type="button" onclick="nextComicPage()" id="btn-comic-next" class="avo-btn avo-btn-primary text-xs sm:text-sm px-3.5 py-1.5 min-h-[42px]">
+          Lanjut →
+        </button>
+      </div>
+    </div>
+
+    <!-- =================================================================== -->
+    <!-- READER MODE 2: WEBTOON TOP-TO-BOTTOM (INFINITE VERTICAL SCROLL)     -->
+    <!-- =================================================================== -->
+    <div id="reader-webtoon-container" onscroll="handleWebtoonScroll()" class="hidden flex-1 w-full h-full overflow-y-auto overflow-x-hidden bg-[#111A08] scroll-smooth">
+      <div class="max-w-[720px] mx-auto w-full pt-14 pb-16">
+        <!-- Pembuka Episode Webtoon -->
+        <div class="bg-[#1E2B10] text-[#F4F9E8] p-5 text-center border-b-2 border-[#8DB600]">
+          <span class="avo-badge bg-[#568203] text-white text-xs mb-2">📱 Mode Gulir Webtoon</span>
+          <h2 id="wt-intro-title" class="text-xl font-bold">Judul Webtoon</h2>
+          <p id="wt-intro-author" class="text-xs font-bold text-[#C5E17A] mt-0.5">Oleh Kreator</p>
+          <p class="text-xs text-[#F4F9E8]/80 mt-2">Gulir ke bawah untuk membaca seluruh panel tanpa jeda ↓</p>
+        </div>
+
+        <!-- Susunan Panel Vertikal Tanpa Celah (gap: 0) -->
+        <div id="webtoon-panels-stream" class="flex flex-col gap-0 w-full bg-black">
+          <!-- Panel dirender via JS -->
+        </div>
+
+        <!-- Kartu Akhir Episode Webtoon -->
+        <div class="bg-[#F4F9E8] text-[#1E2B10] p-6 text-center border-t-[3px] border-[#1E2B10]">
+          <div class="text-4xl mb-2">🥑✨</div>
+          <span class="avo-badge bg-[#C5E17A] text-[#1E2B10] mb-2">🎉 Akhir Episode</span>
+          <h4 class="text-xl font-bold">Anda Telah Mencapai Akhir Episode!</h4>
+          <p id="wt-end-blurb" class="text-sm font-bold text-[#7C4D2B] max-w-md mx-auto mt-1.5 mb-5"></p>
+          <div class="grid grid-cols-1 min-[480px]:grid-cols-2 gap-3 max-w-md mx-auto">
+            <button type="button" onclick="scrollWebtoonToTop()" class="avo-btn avo-btn-lime w-full min-h-[48px] text-base">
+              <span>🔄</span> Baca Ulang
+            </button>
+            <button type="button" onclick="goToBookshelfFromReader()" class="avo-btn avo-btn-primary w-full min-h-[48px] text-base">
+              <span>📚</span> Rak Buku
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION CONTAINER -->
+  <div id="toast-container" class="fixed top-16 right-3.5 z-[70] flex flex-col gap-2 max-w-[90vw] sm:max-w-xs w-full pointer-events-none"></div>
+
+  <script>
+    /**
+     * ============================================================================
+     * AVOCATOONS STUDIO — CORE ENGINE (IndexedDB + Dual Reader + JSZip)
+     * ============================================================================
+     */
+
+    const DB_NAME = 'AvocatoonsDB';
+    const DB_VERSION = 1;
+    const STORE_PROJECTS = 'projects';
+
+    let db = null;
+    let projectsCache = [];
+    let activeFilter = 'all';
+    let currentEditingProjectId = null;
+    let confirmResolver = null;
+
+    // State Reader
+    let readerState = {
+      project: null,
+      mode: 'comic', // 'comic' (LTR) atau 'webtoon' (TTB)
+      currentPageIndex: 0
+    };
+
+    /**
+     * 1. INISIALISASI & OPERASI INDEXEDDB
+     */
+    function initDB() {
+      return new Promise((resolve, reject) => {
+        const request = indexedDB.open(DB_NAME, DB_VERSION);
+
+        request.onupgradeneeded = (event) => {
+          const database = event.target.result;
+          if (!database.objectStoreNames.contains(STORE_PROJECTS)) {
+            database.createObjectStore(STORE_PROJECTS, { keyPath: 'id' });
+          }
+        };
+
+        request.onsuccess = (event) => {
+          db = event.target.result;
+          resolve(db);
+        };
+
+        request.onerror = (event) => {
+          console.error('Gagal membuka IndexedDB:', event.target.error);
+          reject(event.target.error);
+        };
+      });
+    }
+
+    function getAllProjectsFromDB() {
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_PROJECTS, 'readonly');
+        const store = tx.objectStore(STORE_PROJECTS);
+        const req = store.getAll();
+        req.onsuccess = () => resolve(req.result || []);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    function saveProjectToDB(project) {
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_PROJECTS, 'readwrite');
+        const store = tx.objectStore(STORE_PROJECTS);
+        const req = store.put(project);
+        req.onsuccess = () => resolve(project);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    function deleteProjectFromDB(id) {
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_PROJECTS, 'readwrite');
+        const store = tx.objectStore(STORE_PROJECTS);
+        const req = store.delete(id);
+        req.onsuccess = () => resolve();
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    /**
+     * 2. GENERATOR ILUSTRASI KARTUN ALPUKAT SVG -> DATA URL
+     */
+    function svgToDataUrl(svgString) {
+      const encoded = encodeURIComponent(svgString)
+        .replace(/'/g, '%27')
+        .replace(/"/g, '%22');
+      return `data:image/svg+xml;charset=utf-8,${encoded}`;
+    }
+
+    function generateDefaultCoverDataUrl(title = 'Avocatoons', format = 'comic') {
+      const bgHex = format === 'comic' ? '#C5E17A' : '#8DB600';
+      const labelText = format === 'comic' ? 'KOMIK • KIRI KE KANAN' : 'WEBTOON • ATAS KE BAWAH';
+      const safeTitle = escapeXml(title.length > 22 ? title.substring(0, 21) + '…' : title);
+
+      const svg = `
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 640" width="480" height="640">
+          <rect width="480" height="640" fill="${bgHex}"/>
+          <rect x="18" y="18" width="444" height="604" rx="20" fill="none" stroke="#1E2B10" stroke-width="12"/>
+          <!-- Pita Judul -->
+          <rect x="40" y="42" width="400" height="88" rx="14" fill="#F4F9E8" stroke="#1E2B10" stroke-width="6"/>
+          <text x="240" y="82" text-anchor="middle" font-family="'Comic Neue', cursive, sans-serif" font-weight="700" font-size="26" fill="#1E2B10">${safeTitle}</text>
+          <text x="240" y="112" text-anchor="middle" font-family="'Comic Neue', cursive, sans-serif" font-weight="700" font-size="16" fill="#7C4D2B">${labelText}</text>
+          <!-- Karakter Alpukat -->
+          <g transform="translate(240, 360)">
+            <path d="M0,-145 C85,-145 120,-15 120,60 C120,140 68,180 0,180 C-68,180 -120,140 -120,60 C-120,-15 -85,-145 0,-145 Z" fill="#568203" stroke="#1E2B10" stroke-width="9"/>
+            <path d="M0,-118 C68,-118 96,-10 96,55 C96,120 52,154 0,154 C-52,154 -96,120 -96,55 C-96,-10 -68,-118 0,-118 Z" fill="#F4F9E8"/>
+            <circle cx="0" cy="72" r="54" fill="#7C4D2B" stroke="#1E2B10" stroke-width="8"/>
+            <circle cx="-18" cy="54" r="14" fill="#A3683E"/>
+            <circle cx="-30" cy="-36" r="9" fill="#1E2B10"/>
+            <circle cx="30" cy="-36" r="9" fill="#1E2B10"/>
+            <path d="M-18,-18 Q0,4 18,-18" fill="none" stroke="#1E2B10" stroke-width="7" stroke-linecap="round"/>
+            <ellipse cx="-46" cy="-22" rx="10" ry="6" fill="#E87A7A"/>
+            <ellipse cx="46" cy="-22" rx="10" ry="6" fill="#E87A7A"/>
+          </g>
+        </svg>
+      `;
+      return svgToDataUrl(svg);
+    }
+
+    function generateSamplePanelSvg(width, height, bgHex, panelNum, headline, subline, speech) {
+      const svg = `
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" width="${width}" height="${height}">
+          <rect width="${width}" height="${height}" fill="${bgHex}"/>
+          <rect x="18" y="18" width="${width - 36}" height="${height - 36}" rx="18" fill="none" stroke="#1E2B10" stroke-width="12"/>
+          <!-- Kotak Narasi -->
+          <rect x="42" y="42" width="${width - 84}" height="96" rx="16" fill="#C5E17A" stroke="#1E2B10" stroke-width="6"/>
+          <text x="64" y="84" font-family="'Comic Neue', cursive, sans-serif" font-weight="700" font-size="28" fill="#1E2B10">#${panelNum} — ${escapeXml(headline)}</text>
+          <text x="64" y="118" font-family="'Comic Neue', cursive, sans-serif" font-weight="700" font-size="20" fill="#7C4D2B">${escapeXml(subline)}</text>
+          <!-- Karakter Alpukat -->
+          <g transform="translate(${width / 2}, ${height * 0.54})">
+            <ellipse cx="0" cy="20" rx="115" ry="145" fill="#568203" stroke="#1E2B10" stroke-width="9"/>
+            <ellipse cx="0" cy="20" rx="90" ry="118" fill="#F4F9E8"/>
+            <circle cx="0" cy="62" r="48" fill="#7C4D2B" stroke="#1E2B10" stroke-width="7"/>
+            <circle cx="-15" cy="46" r="12" fill="#A3683E"/>
+            <circle cx="-28" cy="-34" r="9" fill="#1E2B10"/>
+            <circle cx="28" cy="-34" r="9" fill="#1E2B10"/>
+            <path d="M-20,-16 Q0,8 20,-16" fill="none" stroke="#1E2B10" stroke-width="7" stroke-linecap="round"/>
+          </g>
+          <!-- Balon Kata -->
+          <rect x="48" y="${height - 185}" width="${width - 96}" height="122" rx="28" fill="#FFFFFF" stroke="#1E2B10" stroke-width="6"/>
+          <text x="${width / 2}" y="${height - 115}" text-anchor="middle" font-family="'Comic Neue', cursive, sans-serif" font-weight="700" font-size="25" fill="#1E2B10">${escapeXml(speech)}</text>
+        </svg>
+      `;
+      return svgToDataUrl(svg);
+    }
+
+    function escapeXml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&apos;');
+    }
+
+    async function seedInitialProjectsIfEmpty() {
+      const existing = await getAllProjectsFromDB();
+      if (existing.length > 0) return;
+
+      const sampleComic = {
+        id: 'proj_sample_comic_1',
+        title: 'Petualangan Si Biji Alpukat',
+        author: 'Koki Avo',
+        date: '2026-12-11',
+        format: 'comic',
+        genre: 'Komedi • Petualangan',
+        blurb: 'Ikuti kisah Avo, biji alpukat ceria yang berkeliling dapur mencari roti panggang terbaik! Ketuk layar bagian kanan untuk membalik halaman dari kiri ke kanan.',
+        coverDataUrl: generateDefaultCoverDataUrl('Petualangan Si Biji Alpukat', 'comic'),
+        hasCustomCover: true,
+        updatedAt: Date.now(),
+        pages: [
+          {
+            id: 'pg_c1',
+            name: 'halaman-01.svg',
+            dataUrl: generateSamplePanelSvg(720, 960, '#F4F9E8', 1, 'Pagi di Dapur Hijau', 'Ketuk sisi kanan layar untuk lanjut →', '"Selamat pagi! Hari ini waktunya berpetualang!"')
+          },
+          {
+            id: 'pg_c2',
+            name: 'halaman-02.svg',
+            dataUrl: generateSamplePanelSvg(720, 960, '#E7F2CE', 2, 'Misi Roti Panggang', 'Komik format Kiri ke Kanan', '"Di mana ya mentega dan roti gandum berada?"')
+          },
+          {
+            id: 'pg_c3',
+            name: 'halaman-03.svg',
+            dataUrl: generateSamplePanelSvg(720, 960, '#C5E17A', 3, 'Sarapan Sempurna!', 'Halaman Terakhir', '"Hore! Guacamole siap disajikan!"')
+          }
+        ]
+      };
+
+      const sampleWebtoon = {
+        id: 'proj_sample_webtoon_1',
+        title: 'Catatan Harian Kafe Alpukat',
+        author: 'Nana Hijau',
+        date: '2026-12-11',
+        format: 'webtoon',
+        genre: 'Slice of Life • Santai',
+        blurb: 'Cerita hangat dari sudut kafe kecil yang menyajikan jus alpukat cokelat paling nikmat di kota. Gulir terus ke bawah untuk membaca seluruh panel!',
+        coverDataUrl: generateDefaultCoverDataUrl('Catatan Harian Kafe Alpukat', 'webtoon'),
+        hasCustomCover: true,
+        updatedAt: Date.now() - 1000,
+        pages: [
+          {
+            id: 'pg_w1',
+            name: 'panel-01.svg',
+            dataUrl: generateSamplePanelSvg(720, 980, '#E7F2CE', 1, 'Kafe Buka Pukul 07.00', 'Gulir ke bawah tanpa jeda ↓', '"Selamat datang di Kafe Avocatoons!"')
+          },
+          {
+            id: 'pg_w2',
+            name: 'panel-02.svg',
+            dataUrl: generateSamplePanelSvg(720, 980, '#F4F9E8', 2, 'Racikan Spesial', 'Panel menyambung vertikal', '"Tambahkan madu dan cokelat biji alpukat..."')
+          },
+          {
+            id: 'pg_w3',
+            name: 'panel-03.svg',
+            dataUrl: generateSamplePanelSvg(720, 980, '#C5E17A', 3, 'Pelanggan Bahagia', 'Sampai jumpa di episode berikutnya!', '"Segarnya bikin semangat menggambar komik!"')
+          }
+        ]
+      };
+
+      await saveProjectToDB(sampleComic);
+      await saveProjectToDB(sampleWebtoon);
+    }
+
+    /**
+     * 3. UTILITAS UMUM
+     */
+    const naturalCollator = new Intl.Collator('id', { numeric: true, sensitivity: 'base' });
+
+    function readFileAsDataURL(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = () => reject(reader.error);
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function escapeHtml(str) {
+      if (!str) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+
+      const bgClass = type === 'error'
+        ? 'bg-[#D94848] text-white'
+        : type === 'info'
+          ? 'bg-[#C5E17A] text-[#1E2B10]'
+          : 'bg-[#568203] text-white';
+
+      const icon = type === 'error' ? '❌' : type === 'info' ? '🥑' : '✅';
+
+      toast.className = `pointer-events-auto border-[3px] border-[#1E2B10] rounded-2xl shadow-[4px_4px_0px_#1E2B10] px-4 py-3 font-bold text-sm flex items-center gap-2.5 animate-pop ${bgClass}`;
+      toast.innerHTML = `<span class="text-base shrink-0">${icon}</span><span>${escapeHtml(message)}</span>`;
+
+      container.appendChild(toast);
+
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(-6px)';
+        toast.style.transition = 'all 0.2s ease';
+        setTimeout(() => toast.remove(), 220);
+      }, 3000);
+    }
+
+    function openModal(id) {
+      document.getElementById(id).classList.remove('hidden');
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.add('hidden');
+    }
+
+    function showConfirmModal(title, message, yesLabel = 'Ya, Hapus') {
+      return new Promise((resolve) => {
+        confirmResolver = resolve;
+        document.getElementById('confirm-title').textContent = title;
+        document.getElementById('confirm-message').textContent = message;
+        document.getElementById('confirm-yes-btn').textContent = yesLabel;
+        openModal('modal-confirm');
+      });
+    }
+
+    function closeConfirmModal(result) {
+      closeModal('modal-confirm');
+      if (confirmResolver) {
+        confirmResolver(result);
+        confirmResolver = null;
+      }
+    }
+
+    /**
+     * 4. NAVIGASI & RAK BUKU (BOOKSHELF)
+     */
+    async function refreshProjects() {
+      const all = await getAllProjectsFromDB();
+      projectsCache = all.sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+      document.getElementById('mobile-project-count').textContent = `${projectsCache.length} Karya`;
+    }
+
+    function navigateTo(viewName) {
+      document.getElementById('loading-screen').classList.add('hidden');
+      document.getElementById('view-bookshelf').classList.add('hidden');
+      document.getElementById('view-editor').classList.add('hidden');
+
+      if (viewName === 'bookshelf') {
+        currentEditingProjectId = null;
+        document.getElementById('view-bookshelf').classList.remove('hidden');
+        renderBookshelf();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      } else if (viewName === 'editor') {
+        document.getElementById('view-editor').classList.remove('hidden');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    }
+
+    function setFilter(filterType) {
+      activeFilter = filterType;
+      ['all', 'comic', 'webtoon'].forEach((key) => {
+        const btn = document.getElementById(`filter-${key}`);
+        btn.className = key === filterType
+          ? 'avo-btn avo-btn-primary text-xs sm:text-sm whitespace-nowrap px-3.5 py-2'
+          : 'avo-btn avo-btn-white text-xs sm:text-sm whitespace-nowrap px-3.5 py-2';
+      });
+      renderBookshelf();
+    }
+
+    function renderBookshelf() {
+      const query = (document.getElementById('search-input').value || '').trim().toLowerCase();
+      const grid = document.getElementById('bookshelf-grid');
+      const emptyEl = document.getElementById('bookshelf-empty');
+
+      const filtered = projectsCache.filter((p) => {
+        const matchFormat = activeFilter === 'all' || p.format === activeFilter;
+        const matchQuery =
+          !query ||
+          (p.title && p.title.toLowerCase().includes(query)) ||
+          (p.author && p.author.toLowerCase().includes(query)) ||
+          (p.genre && p.genre.toLowerCase().includes(query));
+        return matchFormat && matchQuery;
+      });
+
+      document.getElementById('bookshelf-counter').textContent = `${filtered.length} Proyek`;
+
+      if (filtered.length === 0) {
+        grid.innerHTML = '';
+        emptyEl.classList.remove('hidden');
+        return;
+      }
+
+      emptyEl.classList.add('hidden');
+
+      grid.innerHTML = filtered.map((proj) => {
+        const coverSrc = proj.coverDataUrl || generateDefaultCoverDataUrl(proj.title, proj.format);
+        const isComic = proj.format === 'comic';
+        const badgeBg = isComic ? 'bg-[#C5E17A] text-[#1E2B10]' : 'bg-[#568203] text-white';
+        const formatLabel = isComic ? '📖 Komik • Kiri→Kanan' : '📱 Webtoon • Atas→Bawah';
+        const pageCount = Array.isArray(proj.pages) ? proj.pages.length : 0;
+        const blurbText = proj.blurb && proj.blurb.trim()
+          ? proj.blurb
+          : 'Belum ada sinopsis. Ketuk Edit untuk menambahkan blurb cerita.';
+
+        return `
+          <article class="avo-card avo-card-hover overflow-hidden flex flex-col justify-between bg-white">
+            <div>
+              <!-- Sampul & Badge -->
+              <div class="relative aspect-[4/3] bg-[#E7F2CE] border-b-[3px] border-[#1E2B10] overflow-hidden cursor-pointer" onclick="openReader('${proj.id}')">
+                <img
+                  src="${coverSrc}"
+                  alt="Sampul ${escapeHtml(proj.title)}"
+                  class="w-full h-full object-cover hover:scale-105 transition-transform duration-300"
+                />
+                <span class="avo-badge ${badgeBg} absolute top-2.5 left-2.5 text-xs">
+                  ${formatLabel}
+                </span>
+                <span class="avo-badge bg-white text-[#1E2B10] absolute bottom-2.5 right-2.5 text-xs">
+                  🎞️ ${pageCount} ${isComic ? 'Hal' : 'Panel'}
+                </span>
+              </div>
+
+              <!-- Info Kartu -->
+              <div class="p-4">
+                <h3 class="text-lg font-bold text-[#1E2B10] line-clamp-1" title="${escapeHtml(proj.title)}">
+                  ${escapeHtml(proj.title)}
+                </h3>
+                <div class="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs font-bold text-[#7C4D2B] mt-1">
+                  <span>✍️ ${escapeHtml(proj.author || 'Anonim')}</span>
+                  ${proj.date ? `<span>• 📅 ${escapeHtml(proj.date)}</span>` : ''}
+                  ${proj.genre ? `<span>• 🏷️ ${escapeHtml(proj.genre)}</span>` : ''}
+                </div>
+                <p class="text-sm text-[#1E2B10]/85 mt-2 line-clamp-2 leading-snug">
+                  ${escapeHtml(blurbText)}
+                </p>
+              </div>
+            </div>
+
+            <!-- Bar Aksi Kartu: Baca, Edit, dan Hapus -->
+            <div class="px-4 pb-4 pt-1 flex items-center gap-2">
+              <button onclick="openReader('${proj.id}')" class="avo-btn avo-btn-primary text-sm flex-1">
+                <span>👁️</span> Baca
+              </button>
+              <button onclick="openEditor('${proj.id}')" class="avo-btn avo-btn-lime text-sm flex-1">
+                <span>✏️</span> Edit
+              </button>
+              <button onclick="deleteProjectFromBookshelf('${proj.id}')" class="avo-btn avo-btn-danger text-sm px-3 shrink-0" title="Hapus Proyek" aria-label="Hapus Proyek">
+                <span>🗑️</span>
+              </button>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    async function deleteProjectFromBookshelf(projectId) {
+      const proj = projectsCache.find((p) => p.id === projectId);
+      if (!proj) return;
+
+      const ok = await showConfirmModal(
+        'Hapus Proyek?',
+        `Proyek "${proj.title}" beserta seluruh halamannya akan dihapus dari perangkat.`,
+        'Ya, Hapus'
+      );
+      if (!ok) return;
+
+      await deleteProjectFromDB(projectId);
+      await refreshProjects();
+      renderBookshelf();
+      showToast(`Proyek "${proj.title}" dihapus.`, 'info');
+    }
+
+    /**
+     * 5. TAMBAH PROYEK BARU
+     */
+    function openNewProjectModal() {
+      document.getElementById('form-new-project').reset();
+      document.getElementById('new-date').value = new Date().toISOString().split('T')[0];
+      openModal('modal-new-project');
+    }
+
+    async function createNewProject(event) {
+      event.preventDefault();
+
+      const title = document.getElementById('new-title').value.trim();
+      const author = document.getElementById('new-author').value.trim();
+      const date = document.getElementById('new-date').value;
+      const format = document.getElementById('new-format').value;
+      const genre = document.getElementById('new-genre').value.trim();
+      const blurb = document.getElementById('new-blurb').value.trim();
+      const coverInput = document.getElementById('new-cover-file');
+
+      if (!title || !author) {
+        showToast('Judul dan Penulis wajib diisi!', 'error');
+        return;
+      }
+
+      let coverDataUrl = null;
+      let hasCustomCover = false;
+
+      if (coverInput.files && coverInput.files[0]) {
+        coverDataUrl = await readFileAsDataURL(coverInput.files[0]);
+        hasCustomCover = true;
+      } else {
+        coverDataUrl = generateDefaultCoverDataUrl(title, format);
+        hasCustomCover = false;
+      }
+
+      const newProject = {
+        id: 'proj_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
+        title,
+        author,
+        date,
+        format,
+        genre,
+        blurb,
+        coverDataUrl,
+        hasCustomCover,
+        updatedAt: Date.now(),
+        pages: []
+      };
+
+      await saveProjectToDB(newProject);
+      await refreshProjects();
+      closeModal('modal-new-project');
+      showToast(`Proyek "${title}" berhasil dibuat!`);
+      openEditor(newProject.id);
+    }
+
+    /**
+     * 6. EDITOR PROYEK (METADATA, COVER, HALAMAN/PANEL)
+     */
+    function getCurrentEditingProject() {
+      return projectsCache.find((p) => p.id === currentEditingProjectId) || null;
+    }
+
+    function openEditor(projectId) {
+      currentEditingProjectId = projectId;
+      const proj = getCurrentEditingProject();
+      if (!proj) {
+        showToast('Proyek tidak ditemukan.', 'error');
+        return;
+      }
+
+      document.getElementById('editor-header-title').textContent = proj.title;
+      document.getElementById('edit-title').value = proj.title || '';
+      document.getElementById('edit-author').value = proj.author || '';
+      document.getElementById('edit-date').value = proj.date || '';
+      document.getElementById('edit-format').value = proj.format || 'comic';
+      document.getElementById('edit-genre').value = proj.genre || '';
+      document.getElementById('edit-blurb').value = proj.blurb || '';
+
+      updateEditorCoverUI(proj);
+      renderEditorPages(proj);
+      switchEditorMobileTab('info');
+      navigateTo('editor');
+    }
+
+    function switchEditorMobileTab(tabName) {
+      const infoPanel = document.getElementById('editor-panel-info');
+      const pagesPanel = document.getElementById('editor-panel-pages');
+      const btnInfo = document.getElementById('mob-tab-info');
+      const btnPages = document.getElementById('mob-tab-pages');
+
+      if (tabName === 'info') {
+        infoPanel.classList.remove('hidden');
+        pagesPanel.classList.add('hidden');
+        pagesPanel.classList.add('md:block');
+        btnInfo.className = 'avo-btn avo-btn-lime text-sm w-full';
+        btnPages.className = 'avo-btn avo-btn-white text-sm w-full';
+      } else {
+        infoPanel.classList.add('hidden');
+        infoPanel.classList.add('lg:block');
+        pagesPanel.classList.remove('hidden');
+        btnInfo.className = 'avo-btn avo-btn-white text-sm w-full';
+        btnPages.className = 'avo-btn avo-btn-lime text-sm w-full';
+      }
+    }
+
+    function updateEditorCoverUI(proj) {
+      const img = document.getElementById('editor-cover-preview');
+      img.src = proj.coverDataUrl || generateDefaultCoverDataUrl(proj.title, proj.format);
+      document.getElementById('btn-delete-cover').disabled = !proj.hasCustomCover;
+    }
+
+    async function handleCoverUpload(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+
+      const proj = getCurrentEditingProject();
+      if (!proj) return;
+
+      try {
+        proj.coverDataUrl = await readFileAsDataURL(file);
+        proj.hasCustomCover = true;
+        proj.updatedAt = Date.now();
+
+        await saveProjectToDB(proj);
+        await refreshProjects();
+        updateEditorCoverUI(proj);
+        showToast('Sampul berhasil diperbarui!');
+      } catch (err) {
+        showToast('Gagal mengunggah sampul.', 'error');
+      } finally {
+        event.target.value = '';
+      }
+    }
+
+    async function deleteCurrentCover() {
+      const proj = getCurrentEditingProject();
+      if (!proj || !proj.hasCustomCover) return;
+
+      const confirmed = await showConfirmModal(
+        'Hapus Sampul?',
+        'Sampul kustom akan dihapus dan diganti dengan ilustrasi alpukat otomatis.',
+        'Ya, Hapus Sampul'
+      );
+      if (!confirmed) return;
+
+      proj.coverDataUrl = generateDefaultCoverDataUrl(proj.title, proj.format);
+      proj.hasCustomCover = false;
+      proj.updatedAt = Date.now();
+
+      await saveProjectToDB(proj);
+      await refreshProjects();
+      updateEditorCoverUI(proj);
+      showToast('Sampul kustom telah dihapus.', 'info');
+    }
+
+    async function saveProjectMetadata(event) {
+      event.preventDefault();
+      const proj = getCurrentEditingProject();
+      if (!proj) return;
+
+      proj.title = document.getElementById('edit-title').value.trim() || 'Tanpa Judul';
+      proj.author = document.getElementById('edit-author').value.trim() || 'Anonim';
+      proj.date = document.getElementById('edit-date').value;
+      proj.format = document.getElementById('edit-format').value;
+      proj.genre = document.getElementById('edit-genre').value.trim();
+      proj.blurb = document.getElementById('edit-blurb').value.trim();
+      proj.updatedAt = Date.now();
+
+      if (!proj.hasCustomCover) {
+        proj.coverDataUrl = generateDefaultCoverDataUrl(proj.title, proj.format);
+      }
+
+      await saveProjectToDB(proj);
+      await refreshProjects();
+      document.getElementById('editor-header-title').textContent = proj.title;
+      updateEditorCoverUI(proj);
+      showToast('Metadata & Blurb berhasil disimpan!');
+    }
+
+    async function processUploadedImageFiles(fileList) {
+      const proj = getCurrentEditingProject();
+      if (!proj) return;
+
+      const files = Array.from(fileList).filter((f) => f.type.startsWith('image/'));
+      if (files.length === 0) {
+        showToast('Pilih file gambar yang valid (JPG/PNG/WebP).', 'error');
+        return;
+      }
+
+      // Natural sort nama file
+      files.sort((a, b) => naturalCollator.compare(a.name, b.name));
+
+      showToast(`Mengunggah ${files.length} gambar...`, 'info');
+
+      for (const file of files) {
+        const dataUrl = await readFileAsDataURL(file);
+        proj.pages.push({
+          id: 'pg_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
+          name: file.name,
+          dataUrl
+        });
+      }
+
+      proj.updatedAt = Date.now();
+      await saveProjectToDB(proj);
+      await refreshProjects();
+      renderEditorPages(proj);
+      showToast(`${files.length} gambar berhasil ditambahkan!`);
+    }
+
+    async function handlePagesUpload(event) {
+      if (event.target.files && event.target.files.length > 0) {
+        await processUploadedImageFiles(event.target.files);
+        event.target.value = '';
+      }
+    }
+
+    function setupDropzone() {
+      const dz = document.getElementById('pages-dropzone');
+      if (!dz) return;
+
+      ['dragenter', 'dragover'].forEach((evtName) => {
+        dz.addEventListener(evtName, (e) => {
+          e.preventDefault();
+          dz.classList.add('bg-[#C5E17A]/60');
+        });
+      });
+
+      ['dragleave', 'drop'].forEach((evtName) => {
+        dz.addEventListener(evtName, (e) => {
+          e.preventDefault();
+          dz.classList.remove('bg-[#C5E17A]/60');
+        });
+      });
+
+      dz.addEventListener('drop', async (e) => {
+        if (e.dataTransfer && e.dataTransfer.files) {
+          await processUploadedImageFiles(e.dataTransfer.files);
+        }
+      });
+    }
+
+    function renderEditorPages(proj) {
+      const grid = document.getElementById('editor-pages-grid');
+      const emptyEl = document.getElementById('editor-pages-empty');
+      const clearAllBtn = document.getElementById('btn-clear-all-pages');
+      const count = proj.pages.length;
+
+      document.getElementById('editor-page-count').textContent = count;
+      document.getElementById('mob-tab-page-count').textContent = count;
+
+      if (count === 0) {
+        grid.innerHTML = '';
+        emptyEl.classList.remove('hidden');
+        clearAllBtn.classList.add('hidden');
+        return;
+      }
+
+      emptyEl.classList.add('hidden');
+      clearAllBtn.classList.remove('hidden');
+
+      grid.innerHTML = proj.pages.map((page, idx) => `
+        <div class="border-[3px] border-[#1E2B10] rounded-2xl overflow-hidden bg-white shadow-[3px_3px_0px_#1E2B10] flex flex-col">
+          <div class="bg-[#C5E17A] border-b-2 border-[#1E2B10] px-2.5 py-1.5 flex items-center justify-between gap-1">
+            <span class="font-bold text-xs text-[#1E2B10]">#${idx + 1}</span>
+            <span class="text-[11px] font-bold text-[#7C4D2B] truncate" title="${escapeHtml(page.name)}">
+              ${escapeHtml(page.name)}
+            </span>
+          </div>
+
+          <div class="aspect-[3/4] bg-[#E7F2CE] overflow-hidden">
+            <img src="${page.dataUrl}" alt="Halaman ${idx + 1}" class="w-full h-full object-cover" loading="lazy" />
+          </div>
+
+          <div class="p-2 grid grid-cols-3 gap-1.5 bg-white border-t-2 border-[#1E2B10]">
+            <button
+              type="button"
+              onclick="movePage(${idx}, -1)"
+              ${idx === 0 ? 'disabled' : ''}
+              class="avo-btn avo-btn-white p-1 min-h-[38px] text-xs"
+              title="Geser Naik"
+            >
+              ◀
+            </button>
+            <button
+              type="button"
+              onclick="movePage(${idx}, 1)"
+              ${idx === count - 1 ? 'disabled' : ''}
+              class="avo-btn avo-btn-white p-1 min-h-[38px] text-xs"
+              title="Geser Turun"
+            >
+              ▶
+            </button>
+            <button
+              type="button"
+              onclick="deleteSinglePage(${idx})"
+              class="avo-btn avo-btn-danger p-1 min-h-[38px] text-xs"
+              title="Hapus Gambar"
+            >
+              🗑️
+            </button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    async function movePage(index, delta) {
+      const proj = getCurrentEditingProject();
+      if (!proj) return;
+
+      const newIndex = index + delta;
+      if (newIndex < 0 || newIndex >= proj.pages.length) return;
+
+      const temp = proj.pages[index];
+      proj.pages[index] = proj.pages[newIndex];
+      proj.pages[newIndex] = temp;
+      proj.updatedAt = Date.now();
+
+      await saveProjectToDB(proj);
+      await refreshProjects();
+      renderEditorPages(proj);
+    }
+
+    async function deleteSinglePage(index) {
+      const proj = getCurrentEditingProject();
+      if (!proj) return;
+
+      proj.pages.splice(index, 1);
+      proj.updatedAt = Date.now();
+
+      await saveProjectToDB(proj);
+      await refreshProjects();
+      renderEditorPages(proj);
+      showToast(`Halaman #${index + 1} dihapus.`, 'info');
+    }
+
+    async function confirmClearAllPages() {
+      const proj = getCurrentEditingProject();
+      if (!proj || proj.pages.length === 0) return;
+
+      const ok = await showConfirmModal(
+        'Hapus Semua Halaman?',
+        `Semua (${proj.pages.length}) gambar halaman/panel di proyek ini akan dihapus permanen.`,
+        'Ya, Hapus Semua'
+      );
+      if (!ok) return;
+
+      proj.pages = [];
+      proj.updatedAt = Date.now();
+      await saveProjectToDB(proj);
+      await refreshProjects();
+      renderEditorPages(proj);
+      showToast('Semua halaman telah dihapus.', 'info');
+    }
+
+    async function confirmDeleteProject() {
+      const proj = getCurrentEditingProject();
+      if (!proj) return;
+
+      const ok = await showConfirmModal(
+        'Hapus Proyek Ini?',
+        `Proyek "${proj.title}" beserta seluruh gambarnya akan dihapus permanen.`,
+        'Ya, Hapus Proyek'
+      );
+      if (!ok) return;
+
+      await deleteProjectFromDB(proj.id);
+      await refreshProjects();
+      showToast(`Proyek "${proj.title}" telah dihapus.`, 'info');
+      navigateTo('bookshelf');
+    }
+
+    /**
+     * 7. DUAL-MODE READER (PERBAIKAN AKHIR BAB & INTERAKSI RESPONSIF)
+     */
+    function openReaderFromEditor() {
+      if (currentEditingProjectId) {
+        openReader(currentEditingProjectId);
+      }
+    }
+
+    function openReader(projectId) {
+      const proj = projectsCache.find((p) => p.id === projectId);
+      if (!proj) return;
+
+      if (!proj.pages || proj.pages.length === 0) {
+        showToast('Proyek ini belum memiliki halaman. Unggah gambar di Editor terlebih dahulu!', 'error');
+        openEditor(projectId);
+        return;
+      }
+
+      readerState.project = proj;
+      readerState.mode = proj.format || 'comic';
+      readerState.currentPageIndex = 0;
+
+      document.getElementById('reader-title').textContent = proj.title;
+      document.getElementById('reader-overlay').classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+
+      applyReaderModeUI();
+    }
+
+    function closeReader() {
+      document.getElementById('reader-overlay').classList.add('hidden');
+      document.body.style.overflow = '';
+      readerState.project = null;
+    }
+
+    function goToBookshelfFromReader() {
+      closeReader();
+      navigateTo('bookshelf');
+    }
+
+    function toggleReaderMode() {
+      readerState.mode = readerState.mode === 'comic' ? 'webtoon' : 'comic';
+      applyReaderModeUI();
+      showToast(
+        readerState.mode === 'comic'
+          ? 'Mode Komik (Kiri ke Kanan)'
+          : 'Mode Webtoon (Gulir Vertikal)',
+        'info'
+      );
+    }
+
+    function applyReaderModeUI() {
+      const proj = readerState.project;
+      if (!proj) return;
+
+      const comicContainer = document.getElementById('reader-comic-container');
+      const webtoonContainer = document.getElementById('reader-webtoon-container');
+      const bottomHud = document.getElementById('reader-hud-bottom');
+      const modeBtn = document.getElementById('reader-mode-toggle');
+
+      if (readerState.mode === 'comic') {
+        comicContainer.classList.remove('hidden');
+        webtoonContainer.classList.add('hidden');
+        bottomHud.classList.remove('hidden');
+        modeBtn.innerHTML = '<span>📖</span> <span>Komik</span>';
+        renderComicPage();
+      } else {
+        comicContainer.classList.add('hidden');
+        bottomHud.classList.add('hidden');
+        webtoonContainer.classList.remove('hidden');
+        modeBtn.innerHTML = '<span>📱</span> <span>Webtoon</span>';
+        renderWebtoonStream();
+      }
+    }
+
+    // --- Logika Komik Left-to-Right (Dengan Penguncian Akhir Bab & Nonaktifkan Zona Ketuk) ---
+    function renderComicPage() {
+      const proj = readerState.project;
+      if (!proj) return;
+
+      const total = proj.pages.length;
+      const idx = readerState.currentPageIndex;
+      const isEndChapter = idx >= total;
+
+      const endScreen = document.getElementById('comic-end-screen');
+      const tapZonesWrapper = document.getElementById('comic-tap-zones-wrapper');
+      const pageImg = document.getElementById('comic-page-img');
+      const btnNext = document.getElementById('btn-comic-next');
+      const btnPrev = document.getElementById('btn-comic-prev');
+      const hintText = document.getElementById('comic-hint-text');
+
+      if (isEndChapter) {
+        // 1. SEMBUNYIKAN SEPENUHNYA zona ketuk agar tidak memblokir klik tombol di layar Akhir Bab
+        tapZonesWrapper.style.display = 'none';
+        tapZonesWrapper.style.pointerEvents = 'none';
+
+        // 2. TAMPILKAN layar Akhir Bab dengan z-index tinggi
+        endScreen.classList.remove('hidden');
+        document.getElementById('comic-end-cover').src =
+          proj.coverDataUrl || generateDefaultCoverDataUrl(proj.title, proj.format);
+        document.getElementById('comic-end-title').textContent = proj.title;
+        document.getElementById('comic-end-author').textContent = `Oleh ${proj.author || 'Anonim'}`;
+        document.getElementById('comic-end-blurb').textContent = proj.blurb || 'Terima kasih telah membaca karya ini!';
+
+        // 3. KUNCI navigasi lanjut agar tidak bisa lanjut lagi
+        document.getElementById('reader-subtitle').textContent = 'Selesai Dibaca';
+        document.getElementById('comic-page-indicator').textContent = 'Akhir Bab';
+        hintText.textContent = 'Sudah di akhir bab';
+
+        btnNext.disabled = true;
+        btnPrev.disabled = false;
+        return;
+      }
+
+      // Saat membaca halaman normal (idx < total):
+      // Aktifkan kembali zona ketuk dan sembunyikan layar Akhir Bab
+      endScreen.classList.add('hidden');
+      tapZonesWrapper.style.display = 'flex';
+      tapZonesWrapper.style.pointerEvents = 'auto';
+
+      pageImg.style.opacity = '0.35';
+      pageImg.src = proj.pages[idx].dataUrl;
+      pageImg.onload = () => {
+        pageImg.style.opacity = '1';
+      };
+
+      const label = `Halaman ${idx + 1} / ${total}`;
+      document.getElementById('reader-subtitle').textContent = label;
+      document.getElementById('comic-page-indicator').textContent = `${idx + 1} / ${total}`;
+      hintText.textContent = 'Ketuk sisi kanan untuk lanjut';
+
+      btnPrev.disabled = idx === 0;
+      btnNext.disabled = false;
+    }
+
+    function nextComicPage() {
+      const proj = readerState.project;
+      if (!proj) return;
+      // Hanya izinkan maju sampai indeks === proj.pages.length (layar Akhir Bab), tidak lebih!
+      if (readerState.currentPageIndex < proj.pages.length) {
+        readerState.currentPageIndex++;
+        renderComicPage();
+      }
+    }
+
+    function prevComicPage() {
+      const proj = readerState.project;
+      if (!proj) return;
+      if (readerState.currentPageIndex > 0) {
+        readerState.currentPageIndex--;
+        renderComicPage();
+      }
+    }
+
+    function restartComicReader() {
+      readerState.currentPageIndex = 0;
+      renderComicPage();
+    }
+
+    // --- Logika Webtoon Top-to-Bottom (Infinite Vertical Scroll) ---
+    function renderWebtoonStream() {
+      const proj = readerState.project;
+      if (!proj) return;
+
+      document.getElementById('wt-intro-title').textContent = proj.title;
+      document.getElementById('wt-intro-author').textContent = `Oleh ${proj.author || 'Anonim'} • ${proj.pages.length} Panel`;
+      document.getElementById('wt-end-blurb').textContent = proj.blurb || '';
+      document.getElementById('reader-subtitle').textContent = `Panel 1 / ${proj.pages.length}`;
+
+      const streamEl = document.getElementById('webtoon-panels-stream');
+      streamEl.innerHTML = proj.pages.map((page, idx) => `
+        <img
+          src="${page.dataUrl}"
+          alt="Panel ${idx + 1}"
+          data-panel-index="${idx + 1}"
+          class="wt-panel-img w-full h-auto block m-0 p-0 select-none"
+          loading="lazy"
+        />
+      `).join('');
+
+      document.getElementById('reader-webtoon-container').scrollTop = 0;
+    }
+
+    function handleWebtoonScroll() {
+      const proj = readerState.project;
+      if (!proj || readerState.mode !== 'webtoon') return;
+
+      const container = document.getElementById('reader-webtoon-container');
+      const panels = container.querySelectorAll('.wt-panel-img');
+      const midScreen = window.innerHeight * 0.45;
+
+      let activePanel = 1;
+      panels.forEach((img) => {
+        const rect = img.getBoundingClientRect();
+        if (rect.top <= midScreen) {
+          activePanel = Number(img.getAttribute('data-panel-index')) || 1;
+        }
+      });
+
+      document.getElementById('reader-subtitle').textContent = `Panel ${activePanel} / ${proj.pages.length}`;
+    }
+
+    function scrollWebtoonToTop() {
+      document.getElementById('reader-webtoon-container').scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // Dukungan Keyboard untuk Reader (Blokir ArrowRight saat sudah di Akhir Bab)
+    document.addEventListener('keydown', (e) => {
+      const readerOpen = !document.getElementById('reader-overlay').classList.contains('hidden');
+      if (!readerOpen || !readerState.project) return;
+
+      if (e.key === 'Escape') {
+        closeReader();
+      } else if (readerState.mode === 'comic') {
+        const isAtEndChapter = readerState.currentPageIndex >= readerState.project.pages.length;
+
+        if (e.key === 'ArrowRight' || e.key === ' ') {
+          e.preventDefault();
+          if (!isAtEndChapter) {
+            nextComicPage();
+          }
+        } else if (e.key === 'ArrowLeft') {
+          e.preventDefault();
+          prevComicPage();
+        }
+      }
+    });
+
+    /**
+     * 8. EKSPOR & IMPOR BACK-UP ZIP (JSZip)
+     */
+    function openBackupModal() {
+      document.getElementById('zip-progress-box').classList.add('hidden');
+      openModal('modal-backup');
+    }
+
+    function dataUrlToBlob(dataUrl) {
+      const parts = dataUrl.split(',');
+      const mimeMatch = parts[0].match(/:(.*?);/);
+      const mime = mimeMatch ? mimeMatch[1] : 'image/png';
+      const isBase64 = parts[0].includes(';base64');
+
+      if (isBase64) {
+        const byteString = atob(parts[1]);
+        const ab = new ArrayBuffer(byteString.length);
+        const ia = new Uint8Array(ab);
+        for (let i = 0; i < byteString.length; i++) {
+          ia[i] = byteString.charCodeAt(i);
+        }
+        return { blob: new Blob([ab], { type: mime }), mime };
+      } else {
+        const decodedText = decodeURIComponent(parts[1]);
+        return { blob: new Blob([decodedText], { type: mime }), mime };
+      }
+    }
+
+    function getExtFromMime(mime) {
+      if (mime.includes('svg')) return 'svg';
+      if (mime.includes('jpeg') || mime.includes('jpg')) return 'jpg';
+      if (mime.includes('webp')) return 'webp';
+      if (mime.includes('gif')) return 'gif';
+      return 'png';
+    }
+
+    function slugify(text) {
+      return (text || 'proyek')
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/^-+|-+$/g, '') || 'proyek';
+    }
+
+    async function buildZipForProjects(projectList, zipFilename) {
+      if (typeof JSZip === 'undefined') {
+        showToast('Library JSZip belum termuat. Periksa koneksi internet.', 'error');
+        return;
+      }
+
+      const zip = new JSZip();
+      const manifest = {
+        app: 'Avocatoons Studio',
+        version: '1.1',
+        exportedAt: new Date().toISOString(),
+        projects: []
+      };
+
+      for (let i = 0; i < projectList.length; i++) {
+        const p = projectList[i];
+        const folderName = `${String(i + 1).padStart(2, '0')}_${slugify(p.title)}_${p.id.slice(-5)}`;
+        const projFolder = zip.folder(folderName);
+
+        let coverPath = null;
+        if (p.coverDataUrl) {
+          const { blob, mime } = dataUrlToBlob(p.coverDataUrl);
+          const ext = getExtFromMime(mime);
+          coverPath = `${folderName}/cover.${ext}`;
+          projFolder.file(`cover.${ext}`, blob);
+        }
+
+        const pageEntries = [];
+        for (let j = 0; j < (p.pages || []).length; j++) {
+          const pg = p.pages[j];
+          const { blob, mime } = dataUrlToBlob(pg.dataUrl);
+          const ext = getExtFromMime(mime);
+          const fileName = `page_${String(j + 1).padStart(3, '0')}.${ext}`;
+          projFolder.file(fileName, blob);
+
+          pageEntries.push({
+            id: pg.id,
+            name: pg.name || fileName,
+            path: `${folderName}/${fileName}`
+          });
+        }
+
+        manifest.projects.push({
+          id: p.id,
+          title: p.title,
+          author: p.author,
+          date: p.date,
+          format: p.format,
+          genre: p.genre,
+          blurb: p.blurb,
+          hasCustomCover: Boolean(p.hasCustomCover),
+          coverPath,
+          pages: pageEntries
+        });
+      }
+
+      zip.file('manifest.json', JSON.stringify(manifest, null, 2));
+
+      const zipBlob = await zip.generateAsync({ type: 'blob' });
+      const downloadUrl = URL.createObjectURL(zipBlob);
+      const a = document.createElement('a');
+      a.href = downloadUrl;
+      a.download = zipFilename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(downloadUrl);
+    }
+
+    async function exportAllProjectsZip() {
+      if (projectsCache.length === 0) {
+        showToast('Tidak ada proyek untuk diekspor.', 'error');
+        return;
+      }
+
+      const progressBox = document.getElementById('zip-progress-box');
+      progressBox.textContent = `Mengemas ${projectsCache.length} proyek ke file ZIP...`;
+      progressBox.classList.remove('hidden');
+
+      try {
+        const dateTag = new Date().toISOString().slice(0, 10);
+        await buildZipForProjects(projectsCache, `Avocatoons_Backup_${dateTag}.zip`);
+        progressBox.textContent = '✅ File ZIP berhasil diunduh!';
+        showToast('Back-up semua proyek berhasil diunduh!');
+      } catch (err) {
+        console.error(err);
+        progressBox.textContent = '❌ Gagal membuat file ZIP.';
+        showToast('Terjadi kesalahan saat ekspor ZIP.', 'error');
+      }
+    }
+
+    async function exportSingleProjectZip() {
+      const proj = getCurrentEditingProject();
+      if (!proj) return;
+
+      showToast(`Mengemas "${proj.title}" ke ZIP...`, 'info');
+      try {
+        const filename = `Avocatoons_${slugify(proj.title)}.zip`;
+        await buildZipForProjects([proj], filename);
+        showToast(`Proyek "${proj.title}" berhasil diekspor!`);
+      } catch (err) {
+        console.error(err);
+        showToast('Gagal mengekspor proyek ke ZIP.', 'error');
+      }
+    }
+
+    function blobToDataUrl(blob) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = () => reject(reader.error);
+        reader.readAsDataURL(blob);
+      });
+    }
+
+    async function handleImportZip(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+
+      const progressBox = document.getElementById('zip-progress-box');
+      progressBox.textContent = 'Membaca dan memvalidasi arsip ZIP...';
+      progressBox.classList.remove('hidden');
+
+      try {
+        const zip = await JSZip.loadAsync(file);
+        const manifestFile = zip.file('manifest.json');
+
+        if (!manifestFile) {
+          throw new Error('File manifest.json tidak ditemukan di dalam ZIP.');
+        }
+
+        const manifestText = await manifestFile.async('string');
+        const manifest = JSON.parse(manifestText);
+
+        if (!manifest || !Array.isArray(manifest.projects)) {
+          throw new Error('Format manifest.json tidak valid.');
+        }
+
+        let importedCount = 0;
+
+        for (const item of manifest.projects) {
+          progressBox.textContent = `Memulihkan "${item.title || 'Proyek'}"...`;
+
+          let coverDataUrl = null;
+          if (item.coverPath && zip.file(item.coverPath)) {
+            const coverBlob = await zip.file(item.coverPath).async('blob');
+            coverDataUrl = await blobToDataUrl(coverBlob);
+          } else {
+            coverDataUrl = generateDefaultCoverDataUrl(item.title || 'Komik', item.format || 'comic');
+          }
+
+          const restoredPages = [];
+          if (Array.isArray(item.pages)) {
+            for (const pgMeta of item.pages) {
+              if (pgMeta.path && zip.file(pgMeta.path)) {
+                const pgBlob = await zip.file(pgMeta.path).async('blob');
+                const pgDataUrl = await blobToDataUrl(pgBlob);
+                restoredPages.push({
+                  id: 'pg_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
+                  name: pgMeta.name || 'halaman.png',
+                  dataUrl: pgDataUrl
+                });
+              }
+            }
+          }
+
+          const restoredProject = {
+            id: 'proj_imp_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
+            title: item.title || 'Proyek Impor',
+            author: item.author || 'Anonim',
+            date: item.date || new Date().toISOString().slice(0, 10),
+            format: item.format === 'webtoon' ? 'webtoon' : 'comic',
+            genre: item.genre || '',
+            blurb: item.blurb || '',
+            coverDataUrl,
+            hasCustomCover: Boolean(item.hasCustomCover),
+            updatedAt: Date.now() + importedCount,
+            pages: restoredPages
+          };
+
+          await saveProjectToDB(restoredProject);
+          importedCount++;
+        }
+
+        await refreshProjects();
+        renderBookshelf();
+        progressBox.textContent = `✅ Berhasil memulihkan ${importedCount} proyek ke Rak Buku!`;
+        showToast(`${importedCount} proyek berhasil diimpor dari ZIP!`);
+      } catch (err) {
+        console.error(err);
+        progressBox.textContent = `❌ Gagal impor ZIP: ${err.message}`;
+        showToast('File ZIP tidak valid atau rusak.', 'error');
+      } finally {
+        event.target.value = '';
+      }
+    }
+
+    /**
+     * 9. INISIALISASI APLIKASI
+     */
+    window.addEventListener('DOMContentLoaded', async () => {
+      try {
+        await initDB();
+        await seedInitialProjectsIfEmpty();
+        await refreshProjects();
+        setupDropzone();
+        navigateTo('bookshelf');
+      } catch (err) {
+        console.error(err);
+        document.getElementById('loading-screen').innerHTML = `
+          <div class="text-4xl mb-2">⚠️</div>
+          <h2 class="text-lg font-bold text-[#D94848]">Gagal Memuat Database Lokal</h2>
+          <p class="text-sm font-bold mt-1">Pastikan browser Anda mengizinkan penyimpanan IndexedDB.</p>
+        `;
+      }
+    });
+  </script>
+</body>
+</html>
